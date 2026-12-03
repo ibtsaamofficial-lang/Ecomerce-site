@@ -1,0 +1,470 @@
+/* =============================================================================
+   Skylo — Dedicated Customer Care Page Styles
+   Matches Skylo sky-blue gradient, glassmorphism & soft cloud aesthetic
+   ============================================================================= */
+
+.care-main {
+  position: relative;
+  z-index: 2;
+  padding: 52px 20px 80px;
+  min-height: calc(100vh - 220px);
+}
+
+.care-container {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.care-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid rgba(56, 189, 248, 0.3);
+  color: #0369a1;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.care-back-btn:hover {
+  background: #ffffff;
+  border-color: #0ea5e9;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.16);
+}
+
+.care-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 50px;
+  background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+  color: #0369a1;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+/* ── Hero Intro Card ─────────────────────────────────────────────────────── */
+.care-hero-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  border-radius: 26px;
+  padding: 42px 36px 36px;
+  text-align: center;
+  box-shadow:
+    0 20px 50px rgba(2, 132, 199, 0.12),
+    0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.care-title {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.7px;
+  margin-bottom: 12px;
+}
+
+.care-subtitle {
+  font-size: 15px;
+  color: #475569;
+  max-width: 640px;
+  margin: 0 auto 28px;
+  line-height: 1.65;
+}
+
+.care-quick-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  text-align: left;
+}
+
+.quick-info-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #f8fafc, #f0f9ff);
+  border: 1.5px solid rgba(56, 189, 248, 0.25);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.quick-info-card:hover {
+  transform: translateY(-2px);
+  border-color: #0ea5e9;
+  box-shadow: 0 10px 24px rgba(14, 165, 233, 0.14);
+}
+
+.qi-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.qi-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.qi-value {
+  font-size: 15px;
+  font-weight: 800;
+  color: #0369a1;
+  margin-top: 2px;
+}
+
+/* ── Order/Delivery & Returns Grid ───────────────────────────────────────── */
+.care-policies-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.care-policy-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  border-radius: 24px;
+  padding: 30px 28px;
+  box-shadow: 0 16px 40px rgba(2, 132, 199, 0.1);
+}
+
+.policy-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-bottom: 16px;
+}
+
+.care-policy-card h2 {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 10px;
+}
+
+.care-policy-card p {
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+
+.care-policy-card a {
+  color: #0284c7;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.care-policy-card a:hover {
+  text-decoration: underline;
+}
+
+.policy-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.policy-list li {
+  font-size: 13.5px;
+  color: #334155;
+  line-height: 1.55;
+  padding-left: 18px;
+  position: relative;
+}
+
+.policy-list li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: #0ea5e9;
+  font-weight: 800;
+}
+
+/* ── FAQ Section ─────────────────────────────────────────────────────────── */
+.care-faq-card {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  border-radius: 26px;
+  padding: 36px 32px;
+  box-shadow: 0 18px 44px rgba(2, 132, 199, 0.11);
+}
+
+.care-section-head {
+  margin-bottom: 24px;
+}
+
+.care-section-head h2 {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.care-section-head p {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.faq-item {
+  border: 1.5px solid #e2e8f0;
+  border-radius: 16px;
+  background: #f8fafc;
+  overflow: hidden;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.faq-item.open {
+  border-color: #7dd3fc;
+  background: #ffffff;
+}
+
+.faq-question {
+  width: 100%;
+  padding: 16px 20px;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.faq-chevron {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0284c7;
+  transition: transform 0.25s ease;
+  flex-shrink: 0;
+}
+
+.faq-item.open .faq-chevron {
+  transform: rotate(45deg);
+}
+
+.faq-answer {
+  display: none;
+  padding: 0 20px 18px;
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.65;
+}
+
+.faq-item.open .faq-answer {
+  display: block;
+}
+
+.faq-answer a {
+  color: #0284c7;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ── Contact Form Card ───────────────────────────────────────────────────── */
+.care-contact-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  border-radius: 26px;
+  padding: 36px 32px;
+  box-shadow: 0 20px 50px rgba(2, 132, 199, 0.13);
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.care-contact-info h2 {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 10px;
+}
+
+.care-contact-info p {
+  font-size: 14.5px;
+  color: #475569;
+  line-height: 1.65;
+  margin-bottom: 24px;
+}
+
+.care-direct-channels {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.direct-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+}
+
+.direct-icon {
+  font-size: 22px;
+}
+
+.direct-row strong {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.direct-row a {
+  font-size: 15px;
+  font-weight: 800;
+  color: #0369a1;
+  text-decoration: none;
+}
+
+.care-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.care-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.care-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.care-field label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.care-field .req { color: #ef4444; }
+.care-field .opt { color: #94a3b8; font-weight: 500; font-size: 12px; }
+
+.care-field input,
+.care-field textarea {
+  padding: 12px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  font-size: 14.5px;
+  font-family: inherit;
+  color: #0f172a;
+  background: #ffffff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  resize: vertical;
+}
+
+.care-field input:focus,
+.care-field textarea:focus {
+  outline: none;
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.14);
+}
+
+.care-feedback {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.care-feedback.error {
+  background: #fef2f2;
+  border: 1.5px solid #fca5a5;
+  color: #991b1b;
+}
+
+.care-feedback.success {
+  background: #f0fdf4;
+  border: 1.5px solid #86efac;
+  color: #166534;
+}
+
+.care-submit-btn {
+  padding: 15px 24px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+  color: #ffffff;
+  font-size: 15.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  box-shadow: 0 8px 22px rgba(14, 165, 233, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.care-submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(14, 165, 233, 0.42);
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .care-quick-cards { grid-template-columns: 1fr; }
+  .care-policies-grid { grid-template-columns: 1fr; }
+  .care-contact-card { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .care-main { padding: 28px 12px 56px; }
+  .care-hero-card,
+  .care-policy-card,
+  .care-faq-card,
+  .care-contact-card { padding: 24px 18px; border-radius: 20px; }
+  .care-field-row { grid-template-columns: 1fr; }
+  .care-field input,
+  .care-field textarea { font-size: 16px; }
+  .care-back-btn { display: none; }
+}
