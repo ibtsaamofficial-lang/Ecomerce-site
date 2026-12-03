@@ -887,6 +887,30 @@
     </div>
   </aside>
 
+  <!-- Slide-Out Wishlist / Favourite Products Drawer -->
+  <div class="cart-drawer-overlay" id="wishlistOverlay"></div>
+  <aside class="cart-drawer" id="wishlistDrawer" aria-label="Favourite Products">
+    <div class="cart-header">
+      <div class="cart-title-row">
+        <div class="cart-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <h3>Favourites</h3>
+          <span class="cart-items-counter" id="drawerWishlistCount">(2)</span>
+        </div>
+        <button class="cart-close-btn" id="wishlistCloseBtn" title="Close favourites">&times;</button>
+      </div>
+    </div>
+
+    <div class="cart-items" id="wishlistItemsList"></div>
+
+    <div class="cart-footer">
+      <button class="checkout-btn" id="wishlistShopBtn" type="button">
+        <span>Browse All Products</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </aside>
+
   <!-- Toast Notification -->
   <div class="toast-notification" id="toastNotification">
     <div class="toast-icon" id="toastIcon">✓</div>

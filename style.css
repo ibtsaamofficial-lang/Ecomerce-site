@@ -2483,6 +2483,37 @@ html, body {
   .toast-notification { left: 12px; right: 12px; bottom: 14px; max-width: none; }
 }
 
+/* ── Wishlist Drawer Item Actions ── */
+.wishlist-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.wishlist-add-btn {
+  border: none;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.wishlist-add-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+}
+
+.wishlist-open-trigger {
+  cursor: pointer;
+}
+
 /* ── Small Mobile Phones (320px–375px) ── */
 @media (max-width: 375px) {
   .site-header { width: 96%; }

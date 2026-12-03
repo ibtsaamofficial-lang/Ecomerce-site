@@ -648,24 +648,156 @@
   // The old inline handler is intentionally removed so supabase-init takes over.
 
   // =========================================================================
-  // 6. Wishlist System
+  // 6. Wishlist / Favourite Products System
   // =========================================================================
-  let wishlistCount = 2;
-  const wishlistCountBadge = document.getElementById('wishlistCount');
-  const wishlistButtons = document.querySelectorAll('.wishlist-btn');
+  const WISHLIST_KEY = 'skylo_wishlist';
+  const wishlistCountBadge  = document.getElementById('wishlistCount');
+  const drawerWishlistCount = document.getElementById('drawerWishlistCount');
+  const wishlistToggleBtn   = document.getElementById('wishlistToggleBtn');
+  const wishlistDrawer      = document.getElementById('wishlistDrawer');
+  const wishlistOverlay     = document.getElementById('wishlistOverlay');
+  const wishlistCloseBtn    = document.getElementById('wishlistCloseBtn');
+  const wishlistItemsList   = document.getElementById('wishlistItemsList');
+  const wishlistShopBtn     = document.getElementById('wishlistShopBtn');
+  const wishlistButtons     = document.querySelectorAll('.wishlist-btn');
+
+  function loadWishlist() {
+    try {
+      const raw = localStorage.getItem(WISHLIST_KEY);
+      if (raw !== null) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed.filter(id => Boolean(PRODUCTS_DATA[id]));
+      }
+    } catch (_) {}
+    return [1, 4];
+  }
+
+  let wishlistIds = loadWishlist();
+
+  function saveWishlist() {
+    try {
+      localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlistIds));
+    } catch (_) {}
+  }
+
+  function openWishlist() {
+    if (!wishlistDrawer || !wishlistOverlay) return;
+    renderWishlistUI();
+    wishlistDrawer.classList.add('open');
+    wishlistOverlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeWishlist() {
+    if (!wishlistDrawer || !wishlistOverlay) return;
+    wishlistDrawer.classList.remove('open');
+    wishlistOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function renderWishlistUI() {
+    const count = wishlistIds.length;
+    if (wishlistCountBadge) wishlistCountBadge.textContent = count;
+    if (drawerWishlistCount) drawerWishlistCount.textContent = `(${count})`;
+
+    // Sync heart active state on product cards
+    wishlistButtons.forEach(btn => {
+      const id = parseInt(btn.dataset.wishlistId, 10);
+      btn.classList.toggle('active', wishlistIds.includes(id));
+    });
+
+    if (!wishlistItemsList) return;
+
+    if (count === 0) {
+      wishlistItemsList.innerHTML = `
+        <div style="text-align: center; padding: 48px 16px; color: #64748b;">
+          <div style="font-size: 40px; margin-bottom: 12px;">🤍</div>
+          <p style="font-weight: 700; color: #0f172a; margin-bottom: 4px;">No favourite products yet</p>
+          <p style="font-size: 13px;">Tap the heart icon on any product card to save your favourites here.</p>
+        </div>
+      `;
+      return;
+    }
+
+    wishlistItemsList.innerHTML = wishlistIds
+      .map(id => PRODUCTS_DATA[id])
+      .filter(Boolean)
+      .map(p => `
+        <div class="cart-item" data-wishlist-item="${p.id}">
+          <div class="cart-item-img wishlist-open-trigger" data-action="view" data-id="${p.id}" title="View product">${p.img}</div>
+          <div class="cart-item-info wishlist-open-trigger" data-action="view" data-id="${p.id}">
+            <h4>${p.title}</h4>
+            <div class="cart-item-price">$${p.price.toFixed(2)}</div>
+          </div>
+          <div class="wishlist-item-actions">
+            <button type="button" class="wishlist-add-btn" data-action="add-cart" data-id="${p.id}">Add</button>
+            <button type="button" class="cart-remove-btn" data-action="remove" data-id="${p.id}" title="Remove from favourites">&times;</button>
+          </div>
+        </div>
+      `).join('');
+  }
+
+  if (wishlistToggleBtn) wishlistToggleBtn.addEventListener('click', openWishlist);
+  if (wishlistCloseBtn)  wishlistCloseBtn.addEventListener('click', closeWishlist);
+  if (wishlistOverlay)   wishlistOverlay.addEventListener('click', closeWishlist);
+  if (wishlistShopBtn) {
+    wishlistShopBtn.addEventListener('click', () => {
+      closeWishlist();
+      navigateTo('/shop');
+    });
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && wishlistDrawer && wishlistDrawer.classList.contains('open')) {
+      closeWishlist();
+    }
+  });
+
+  if (wishlistItemsList) {
+    wishlistItemsList.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-action]');
+      if (!target) return;
+      const action = target.dataset.action;
+      const id = parseInt(target.dataset.id, 10);
+      const product = PRODUCTS_DATA[id];
+      if (!product) return;
+
+      if (action === 'view') {
+        closeWishlist();
+        navigateTo(`/product/${slugify(product.title)}`);
+      } else if (action === 'add-cart') {
+        addToCart(product.id, product.title, product.price, product.img, 1);
+        closeWishlist();
+        openCart();
+      } else if (action === 'remove') {
+        wishlistIds = wishlistIds.filter(x => x !== id);
+        saveWishlist();
+        renderWishlistUI();
+        showToast(`Removed "${product.title}" from favourites`);
+      }
+    });
+  }
 
   wishlistButtons.forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const isActive = btn.classList.toggle('active');
-      wishlistCount = isActive ? wishlistCount + 1 : Math.max(0, wishlistCount - 1);
-      if (wishlistCountBadge) wishlistCountBadge.textContent = wishlistCount;
+      const id = parseInt(btn.dataset.wishlistId, 10);
+      const product = PRODUCTS_DATA[id];
+      const title = product ? product.title : 'Item';
 
-      const card = btn.closest('.product-card');
-      const title = card ? card.querySelector('.prod-title').textContent : 'Item';
-      showToast(isActive ? `Added "${title}" to wishlist ❤️` : `Removed "${title}" from wishlist`);
+      if (wishlistIds.includes(id)) {
+        wishlistIds = wishlistIds.filter(x => x !== id);
+        showToast(`Removed "${title}" from favourites`);
+      } else {
+        wishlistIds.push(id);
+        showToast(`Added "${title}" to favourites ❤️`);
+      }
+      saveWishlist();
+      renderWishlistUI();
     });
   });
+
+  renderWishlistUI();
 
   // =========================================================================
   // 7. Customer Care Message Form
