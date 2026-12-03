@@ -2279,7 +2279,7 @@ body {
    Mobile Navigation Drawer & Responsive Optimization (Tablet / Mobile / Small)
    ========================================================================= */
 html, body {
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100%;
 }
 
@@ -2364,11 +2364,13 @@ html, body {
   .nav-links { display: none; }
   .mobile-menu-toggle { display: inline-flex; }
   .search-box { width: 190px; }
+  .store-main { padding: 28px 20px 80px; gap: 72px; }
   .hero-glass-container { padding: 48px 36px; }
   .categories-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
   .products-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
-  .contact-grid { grid-template-columns: 1fr; }
-  .story-glass-card { grid-template-columns: 1fr; }
+  .contact-glass-card { padding: 44px 32px; }
+  .contact-grid { grid-template-columns: 1fr; gap: 28px; }
+  .story-glass-card { grid-template-columns: 1fr; padding: 40px 32px; gap: 36px; }
   .footer-container { grid-template-columns: 1fr 1fr; gap: 32px; }
   .product-modal { width: 94vw; max-height: 90vh; overflow-y: auto; }
 }
@@ -2389,9 +2391,9 @@ html, body {
   .header-care-pill { padding: 8px 10px; width: 38px; height: 38px; justify-content: center; }
   .header-care-pill span { display: none; }
 
-  .store-main { padding: 0 14px; }
-  .hero-section { padding: 26px 0 24px; }
-  .hero-glass-container { padding: 32px 20px; border-radius: 24px; }
+  .store-main { padding: 18px 14px 56px; gap: 48px; }
+  .hero-section { padding: 16px 0 12px; }
+  .hero-glass-container { padding: 30px 20px; border-radius: 24px; }
   .hero-title { font-size: clamp(26px, 7.5vw, 38px); }
   .hero-subtitle { font-size: 15px; }
   .hero-buttons { flex-direction: column; width: 100%; }
@@ -2399,13 +2401,41 @@ html, body {
   .hero-buttons .btn-secondary { width: 100%; justify-content: center; }
 
   .trust-strip { grid-template-columns: 1fr; gap: 12px; }
-  .section-header { flex-direction: column; align-items: flex-start; gap: 14px; }
-  .filter-pills { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
-  .filter-btn { flex-shrink: 0; min-height: 40px; }
+  .section-header { flex-direction: column; align-items: center; gap: 10px; margin: 0 auto 28px; }
+  .section-header h2 { font-size: clamp(24px, 6.5vw, 32px); }
+
+  /* Wrap category filter pills cleanly so none are ever clipped */
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 8px;
+    border-radius: 22px;
+    overflow-x: visible;
+  }
+  .filter-btn { flex: 0 1 auto; padding: 8px 14px; font-size: 13px; min-height: 40px; white-space: nowrap; }
 
   .categories-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .products-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
   .reviews-grid { grid-template-columns: 1fr; }
+
+  /* About Us mobile layout */
+  .story-glass-card { padding: 28px 18px; border-radius: 24px; gap: 28px; }
+  .story-text h2 { font-size: clamp(24px, 6.5vw, 32px); }
+  .story-text > p { font-size: 15px; margin-bottom: 22px; }
+  .story-pillars { grid-template-columns: 1fr; gap: 14px; }
+  .pillar { padding: 18px; }
+  .highlight-stat-box { max-width: 100%; padding: 28px 20px; border-radius: 24px; }
+
+  /* Customer Care / Contact form mobile layout */
+  .contact-glass-card { padding: 28px 16px; border-radius: 24px; }
+  .contact-header { margin: 0 auto 28px; }
+  .contact-header h2 { font-size: clamp(24px, 6.5vw, 30px); }
+  .contact-grid { gap: 24px; }
+  .contact-form-col { padding: 22px 16px; border-radius: 20px; }
+  .form-row { grid-template-columns: 1fr; gap: 0; }
 
   .modal-content-grid { grid-template-columns: 1fr; gap: 20px; }
   .product-modal { width: 95vw; max-height: 92vh; padding: 20px; border-radius: 22px; }
@@ -2413,7 +2443,6 @@ html, body {
   .modal-actions-row { flex-wrap: wrap; }
   .modal-actions-row .btn-primary { flex: 1 1 200px; min-height: 46px; }
 
-  .contact-form-card .form-row { grid-template-columns: 1fr; }
   .newsletter-card { padding: 32px 20px; }
   .newsletter-form { flex-direction: column; }
   .newsletter-form input, .newsletter-form button { width: 100%; min-height: 46px; }
@@ -2421,10 +2450,10 @@ html, body {
   /* Prevent iOS Safari zoom on input focus */
   input, select, textarea { font-size: 16px; }
 
-  .site-footer { padding: 52px 18px 32px; }
+  .site-footer { position: relative; z-index: 10; display: block; width: 100%; padding: 44px 18px 28px; }
   .footer-container { grid-template-columns: 1fr; gap: 28px; margin-bottom: 34px; }
   .footer-desc { max-width: 100%; }
-  .footer-nav-col a { padding: 3px 0; }
+  .footer-nav-col a { padding: 4px 0; }
   .footer-bottom { flex-direction: column; gap: 14px; text-align: center; }
   .payment-methods { flex-wrap: wrap; justify-content: center; }
 }
