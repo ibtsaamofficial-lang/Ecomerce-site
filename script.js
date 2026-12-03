@@ -285,9 +285,10 @@
 
   // Click on Featured Category Card
   categoryCards.forEach(card => {
-    card.addEventListener('click', () => {
+    card.addEventListener('click', (e) => {
+      e.preventDefault();
       const cat = card.dataset.filter;
-      applyCategoryFilter(cat, true);
+      navigateTo(`/category/${cat}`);
       showToast(`Showing ${CATEGORY_NAMES[cat]} collection 🛍️`);
     });
     // Keyboard accessibility
@@ -303,7 +304,7 @@
   filterButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       const cat = btn.dataset.category;
-      applyCategoryFilter(cat, false);
+      navigateTo(cat === 'all' ? '/shop' : `/category/${cat}`, { scroll: false });
     });
   });
 
@@ -312,7 +313,8 @@
     link.addEventListener('click', (e) => {
       const cat = link.dataset.cat;
       if (cat) {
-        applyCategoryFilter(cat, true);
+        e.preventDefault();
+        navigateTo(cat === 'all' ? '/shop' : `/category/${cat}`);
       }
     });
   });
@@ -400,19 +402,31 @@
     document.body.style.overflow = 'hidden';
   }
 
-  function closeProductModal() {
+  function closeProductModal(updateUrl = true) {
     productModal.classList.remove('open');
     productModalOverlay.classList.remove('open');
     document.body.style.overflow = '';
+    if (updateUrl && window.location.pathname.startsWith('/product/')) {
+      const fallbackPath = lastBrowseRoute || '/shop';
+      history.pushState({ path: fallbackPath }, '', fallbackPath);
+      const fallbackCat = fallbackPath.startsWith('/category/') ? fallbackPath.replace('/category/', '') : 'all';
+      if (fallbackPath === '/') {
+        setPageSEO('Skylo — Modern Everyday Apparel & Lifestyle', DEFAULT_DESC, '/');
+      } else if (CATEGORY_SEO[fallbackCat]) {
+        setPageSEO(CATEGORY_SEO[fallbackCat].title, CATEGORY_SEO[fallbackCat].desc, `/category/${fallbackCat}`);
+      } else {
+        setPageSEO('Shop All Products — Skylo', SHOP_DESC, '/shop');
+      }
+    }
   }
 
-  if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeProductModal);
-  if (productModalOverlay) productModalOverlay.addEventListener('click', closeProductModal);
+  if (modalCloseBtn) modalCloseBtn.addEventListener('click', () => closeProductModal(true));
+  if (productModalOverlay) productModalOverlay.addEventListener('click', () => closeProductModal(true));
 
   // Close modal with Escape key
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && productModal.classList.contains('open')) {
-      closeProductModal();
+      closeProductModal(true);
     }
   });
 
@@ -470,8 +484,12 @@
     const triggers = card.querySelectorAll('.open-modal-trigger');
     triggers.forEach(trigger => {
       trigger.addEventListener('click', (e) => {
+        e.preventDefault();
         e.stopPropagation();
-        openProductModal(id);
+        const product = PRODUCTS_DATA[id];
+        if (product) {
+          navigateTo(`/product/${slugify(product.title)}`);
+        }
       });
     });
   });
@@ -731,37 +749,220 @@
   }
 
   // =========================================================================
-  // 11. Deep-Link Routing for Sitemap URLs (?category=..., ?product=..., ?section=...)
+  // 11. Client-Side SEO Router (History API + Dynamic Metadata)
   // =========================================================================
-  function handleUrlParams() {
-    const params = new URLSearchParams(window.location.search);
-    const cat = params.get('category');
-    const prod = params.get('product');
-    const section = params.get('section');
+  const BASE_URL = 'https://skylo.live';
+  const DEFAULT_DESC = "Discover Skylo's curated collection of modern everyday apparel, footwear, and lifestyle accessories. Shop men's, women's, shoes, and bags online.";
+  const SHOP_DESC = "Browse all Skylo everyday apparel, shoes, and lifestyle accessories. Filter by category and shop modern essentials.";
+  let lastBrowseRoute = '/';
 
-    if (cat && CATEGORY_NAMES[cat]) {
-      applyCategoryFilter(cat, true);
+  function slugify(text) {
+    return String(text || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
+  // Build slug -> product map automatically from PRODUCTS_DATA
+  const PRODUCT_BY_SLUG = {};
+  Object.values(PRODUCTS_DATA).forEach(prod => {
+    PRODUCT_BY_SLUG[slugify(prod.title)] = prod;
+  });
+
+  const CATEGORY_SEO = {
+    men: {
+      title: "Men's Clothing — Skylo",
+      desc: "Shop Skylo's men's clothing collection: organic cotton sweatshirts, relaxed linen shirts, and tailored stretch chinos."
+    },
+    women: {
+      title: "Women's Clothing — Skylo",
+      desc: "Shop Skylo's women's clothing collection: tiered organic cotton dresses and fine-gauge knit cardigans."
+    },
+    footwear: {
+      title: "Shoes & Footwear — Skylo",
+      desc: "Shop Skylo's footwear collection: minimalist Italian Nappa leather sneakers and cushioned recovery slides."
+    },
+    accessories: {
+      title: "Bags & Accessories — Skylo",
+      desc: "Shop Skylo's bags and accessories: water-resistant commuter backpacks and heavy organic canvas tote bags."
     }
+  };
 
-    if (prod) {
-      const prodId = parseInt(prod, 10);
-      if (PRODUCTS_DATA[prodId]) {
-        openProductModal(prodId);
+  function setPageSEO(title, desc, path) {
+    document.title = title;
+
+    let metaDesc = document.querySelector('meta[name="description"]');
+    if (!metaDesc) {
+      metaDesc = document.createElement('meta');
+      metaDesc.setAttribute('name', 'description');
+      document.head.appendChild(metaDesc);
+    }
+    metaDesc.setAttribute('content', desc);
+
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    const cleanPath = path === '/' ? '/' : path.replace(/\/+$/, '');
+    canonical.setAttribute('href', `${BASE_URL}${cleanPath}`);
+  }
+
+  function updateActiveNav(path) {
+    document.querySelectorAll('.nav-links .nav-link, .mobile-nav-drawer .mobile-nav-link').forEach(link => {
+      const route = link.dataset.route;
+      if (!route) return;
+      const isMatch = (route === path) ||
+        (path.startsWith('/category/') && route === '/shop') ||
+        (path.startsWith('/product/') && route === '/shop');
+      link.classList.toggle('active', isMatch);
+    });
+  }
+
+  function scrollToElementId(id, smooth = true) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const topOffset = el.getBoundingClientRect().top + window.pageYOffset - 80;
+    window.scrollTo({ top: Math.max(0, topOffset), behavior: smooth ? 'smooth' : 'auto' });
+  }
+
+  function applyRoute(pathname, hash = '', options = {}) {
+    const { scroll = true, isInitial = false } = options;
+    const path = (pathname || '/').replace(/\/+$/, '') || '/';
+
+    // Support legacy ?category= / ?product= / ?section= query params
+    if (isInitial && window.location.search) {
+      const params = new URLSearchParams(window.location.search);
+      const qCat = params.get('category');
+      const qProd = params.get('product');
+      const qSec = params.get('section');
+      if (qCat && CATEGORY_NAMES[qCat]) {
+        history.replaceState({ path: `/category/${qCat}` }, '', `/category/${qCat}`);
+        return applyRoute(`/category/${qCat}`, '', { scroll: true, isInitial: false });
+      }
+      if (qProd && PRODUCTS_DATA[parseInt(qProd, 10)]) {
+        const slug = slugify(PRODUCTS_DATA[parseInt(qProd, 10)].title);
+        history.replaceState({ path: `/product/${slug}` }, '', `/product/${slug}`);
+        return applyRoute(`/product/${slug}`, '', { scroll: true, isInitial: false });
+      }
+      if (qSec === 'about' || qSec === 'contact') {
+        history.replaceState({ path: `/${qSec}` }, '', `/${qSec}`);
+        return applyRoute(`/${qSec}`, '', { scroll: true, isInitial: false });
       }
     }
 
-    if (section === 'about' || section === 'contact') {
-      const target = document.getElementById(section);
-      if (target) {
-        setTimeout(() => {
-          const topOffset = target.getBoundingClientRect().top + window.pageYOffset - 80;
-          window.scrollTo({ top: topOffset, behavior: 'smooth' });
-        }, 100);
+    // Close modal when navigating away from /product/
+    if (!path.startsWith('/product/') && productModal && productModal.classList.contains('open')) {
+      closeProductModal(false);
+    }
+
+    // 1. Product Route: /product/<slug>
+    if (path.startsWith('/product/')) {
+      const slug = path.replace('/product/', '').toLowerCase();
+      const product = PRODUCT_BY_SLUG[slug];
+      if (product) {
+        const catKey = Object.keys(CATEGORY_NAMES).find(k =>
+          CATEGORY_NAMES[k].toLowerCase().includes(product.category.toLowerCase().split(' ')[0])
+        ) || 'all';
+        applyCategoryFilter(catKey, false);
+        openProductModal(product.id);
+        setPageSEO(
+          `${product.title} — Skylo`,
+          product.desc,
+          `/product/${slug}`
+        );
+        updateActiveNav(path);
+        return;
       }
+    }
+
+    // 2. Category Route: /category/<slug>
+    if (path.startsWith('/category/')) {
+      const cat = path.replace('/category/', '').toLowerCase();
+      if (CATEGORY_NAMES[cat]) {
+        lastBrowseRoute = `/category/${cat}`;
+        applyCategoryFilter(cat, scroll);
+        const seo = CATEGORY_SEO[cat];
+        setPageSEO(seo.title, seo.desc, `/category/${cat}`);
+        updateActiveNav(path);
+        return;
+      }
+    }
+
+    // 3. Shop Route: /shop
+    if (path === '/shop') {
+      lastBrowseRoute = '/shop';
+      applyCategoryFilter('all', scroll);
+      setPageSEO('Shop All Products — Skylo', SHOP_DESC, '/shop');
+      updateActiveNav(path);
+      return;
+    }
+
+    // 4. About Route: /about
+    if (path === '/about') {
+      lastBrowseRoute = '/about';
+      setPageSEO(
+        'About Us — Skylo',
+        'Learn about Skylo, our commitment to sustainable materials, ethical craftsmanship, and modern everyday essentials.',
+        '/about'
+      );
+      updateActiveNav(path);
+      setTimeout(() => scrollToElementId('about', !isInitial), isInitial ? 80 : 0);
+      return;
+    }
+
+    // 5. Contact / Customer Care Route: /contact
+    if (path === '/contact') {
+      lastBrowseRoute = '/contact';
+      setPageSEO(
+        'Customer Care & Contact Us — Skylo',
+        'Need help with sizing, shipping, or an order? Contact Skylo Customer Care at +92 03367657232 or send us a message.',
+        '/contact'
+      );
+      updateActiveNav(path);
+      setTimeout(() => scrollToElementId('contact', !isInitial), isInitial ? 80 : 0);
+      return;
+    }
+
+    // 6. Homepage: / (or /index.html)
+    lastBrowseRoute = '/';
+    applyCategoryFilter('all', false);
+    setPageSEO('Skylo — Modern Everyday Apparel & Lifestyle', DEFAULT_DESC, '/');
+    updateActiveNav('/');
+    if (hash && hash.startsWith('#')) {
+      const targetId = hash.slice(1);
+      setTimeout(() => scrollToElementId(targetId, !isInitial), isInitial ? 80 : 0);
+    } else if (scroll && !isInitial) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
 
+  function navigateTo(url, options = {}) {
+    const parsed = new URL(url, window.location.origin);
+    const fullUrl = parsed.pathname + parsed.hash;
+    if (window.location.pathname + window.location.hash !== fullUrl) {
+      history.pushState({ path: parsed.pathname, hash: parsed.hash }, '', fullUrl);
+    }
+    applyRoute(parsed.pathname, parsed.hash, { scroll: options.scroll !== false, isInitial: false });
+  }
+
+  // Intercept all internal [data-route] anchor links
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[data-route]');
+    if (!link) return;
+    // Allow Cmd/Ctrl+click or middle click to open in a new tab naturally
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    navigateTo(link.getAttribute('href'));
+  });
+
+  // Handle browser Back / Forward buttons
+  window.addEventListener('popstate', () => {
+    applyRoute(window.location.pathname, window.location.hash, { scroll: true, isInitial: false });
+  });
+
   // Initialize
   updateCartUI();
-  handleUrlParams();
+  applyRoute(window.location.pathname, window.location.hash, { scroll: true, isInitial: true });
 })();

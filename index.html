@@ -4,13 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Skylo — Modern Everyday Apparel & Lifestyle</title>
+  <meta name="description" content="Discover Skylo's curated collection of modern everyday apparel, footwear, and lifestyle accessories. Shop men's, women's, shoes, and bags online.">
   <link rel="canonical" href="https://skylo.live/">
-  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="icon" type="image/png" href="/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="checkout-modal.css">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/checkout-modal.css">
 </head>
 <body>
 
@@ -75,19 +76,19 @@
   <header class="site-header" id="siteHeader">
     <div class="header-container">
       <!-- Skylo Brand Logo -->
-      <a href="#" class="brand-logo">
-        <img src="logo.png" alt="Skylo Logo" class="brand-logo-img">
+      <a href="/" class="brand-logo" data-route="/">
+        <img src="/logo.png" alt="Skylo Logo" class="brand-logo-img">
         <span class="logo-text">Skylo</span>
       </a>
 
       <!-- Navigation Links -->
       <nav class="nav-links">
-        <a href="#new-arrivals" class="nav-link active">New Arrivals</a>
-        <a href="#categories" class="nav-link">Categories</a>
-        <a href="#products" class="nav-link">Shop All</a>
-        <a href="track-order.html" class="nav-link">Track Order</a>
-        <a href="#contact" class="nav-link">Customer Care</a>
-        <a href="#about" class="nav-link">About Us</a>
+        <a href="/" class="nav-link active" data-route="/">New Arrivals</a>
+        <a href="/#categories" class="nav-link" data-route="/#categories">Categories</a>
+        <a href="/shop" class="nav-link" data-route="/shop">Shop All</a>
+        <a href="/track-order.html" class="nav-link">Track Order</a>
+        <a href="/contact" class="nav-link" data-route="/contact">Customer Care</a>
+        <a href="/about" class="nav-link" data-route="/about">About Us</a>
       </nav>
 
       <!-- Header Utilities -->
@@ -107,7 +108,7 @@
           <span class="badge-count" id="cartCount">1</span>
         </button>
 
-        <a href="#contact" class="header-care-pill" title="Contact Support">
+        <a href="/contact" class="header-care-pill" data-route="/contact" title="Contact Support">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           <span>Support</span>
         </a>
@@ -120,12 +121,12 @@
 
     <!-- Mobile Navigation Drawer -->
     <div class="mobile-nav-drawer" id="mobileNavDrawer">
-      <a href="#new-arrivals" class="mobile-nav-link">New Arrivals</a>
-      <a href="#categories" class="mobile-nav-link">Categories</a>
-      <a href="#products" class="mobile-nav-link">Shop All</a>
-      <a href="track-order.html" class="mobile-nav-link">Track Order</a>
-      <a href="#contact" class="mobile-nav-link">Customer Care</a>
-      <a href="#about" class="mobile-nav-link">About Us</a>
+      <a href="/" class="mobile-nav-link" data-route="/">New Arrivals</a>
+      <a href="/#categories" class="mobile-nav-link" data-route="/#categories">Categories</a>
+      <a href="/shop" class="mobile-nav-link" data-route="/shop">Shop All</a>
+      <a href="/track-order.html" class="mobile-nav-link">Track Order</a>
+      <a href="/contact" class="mobile-nav-link" data-route="/contact">Customer Care</a>
+      <a href="/about" class="mobile-nav-link" data-route="/about">About Us</a>
       <a href="tel:+9203367657232" class="mobile-nav-phone">📞 Call Support: +92 03367657232</a>
     </div>
   </header>
@@ -147,11 +148,11 @@
         </p>
 
         <div class="hero-buttons">
-          <a href="#products" class="btn btn-primary">
+          <a href="/shop" class="btn btn-primary" data-route="/shop">
             <span>Shop Collection</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
           </a>
-          <a href="#categories" class="btn btn-secondary">
+          <a href="/#categories" class="btn btn-secondary" data-route="/#categories">
             <span>Browse Categories</span>
           </a>
         </div>
@@ -193,7 +194,7 @@
 
       <div class="categories-grid">
         <!-- Category 1: Men's Clothing -->
-        <div class="cat-card clickable-cat" data-filter="men" role="button" tabindex="0">
+        <a href="/category/men" class="cat-card clickable-cat" data-filter="men" data-route="/category/men" style="text-decoration:none;color:inherit;">
           <div class="cat-visual cat-bg-1">
             <span class="cat-icon-text">👕</span>
             <span class="cat-hover-badge">View Products</span>
@@ -204,10 +205,10 @@
             <p>Shirts, tees, sweatshirts, and trousers tailored for everyday comfort.</p>
             <span class="cat-link">Browse Men's &rarr;</span>
           </div>
-        </div>
+        </a>
 
         <!-- Category 2: Women's Clothing -->
-        <div class="cat-card clickable-cat" data-filter="women" role="button" tabindex="0">
+        <a href="/category/women" class="cat-card clickable-cat" data-filter="women" data-route="/category/women" style="text-decoration:none;color:inherit;">
           <div class="cat-visual cat-bg-2">
             <span class="cat-icon-text">👗</span>
             <span class="cat-hover-badge">View Products</span>
@@ -218,10 +219,10 @@
             <p>Dresses, lightweight knitwear, blouses, and relaxed-fit pants.</p>
             <span class="cat-link">Browse Women's &rarr;</span>
           </div>
-        </div>
+        </a>
 
         <!-- Category 3: Shoes & Footwear -->
-        <div class="cat-card clickable-cat" data-filter="footwear" role="button" tabindex="0">
+        <a href="/category/footwear" class="cat-card clickable-cat" data-filter="footwear" data-route="/category/footwear" style="text-decoration:none;color:inherit;">
           <div class="cat-visual cat-bg-3">
             <span class="cat-icon-text">👟</span>
             <span class="cat-hover-badge">View Products</span>
@@ -232,10 +233,10 @@
             <p>Everyday sneakers, cushioned casual slides, and modern leather shoes.</p>
             <span class="cat-link">Browse Shoes &rarr;</span>
           </div>
-        </div>
+        </a>
 
         <!-- Category 4: Bags & Accessories -->
-        <div class="cat-card clickable-cat" data-filter="accessories" role="button" tabindex="0">
+        <a href="/category/accessories" class="cat-card clickable-cat" data-filter="accessories" data-route="/category/accessories" style="text-decoration:none;color:inherit;">
           <div class="cat-visual cat-bg-4">
             <span class="cat-icon-text">🎒</span>
             <span class="cat-hover-badge">View Products</span>
@@ -246,7 +247,7 @@
             <p>Water-resistant backpacks, leather wallets, and everyday canvas totes.</p>
             <span class="cat-link">Browse Accessories &rarr;</span>
           </div>
-        </div>
+        </a>
       </div>
     </section>
 
@@ -286,7 +287,7 @@
               <span class="prod-cat">Men's Clothing</span>
               <div class="prod-rating">★ 4.9 <span>(312)</span></div>
             </div>
-            <h3 class="prod-title open-modal-trigger">Classic Cotton Crewneck Sweatshirt</h3>
+            <h3 class="prod-title open-modal-trigger"><a href="/product/classic-cotton-crewneck-sweatshirt" class="prod-title-link" data-route="/product/classic-cotton-crewneck-sweatshirt" style="color:inherit;text-decoration:none;">Classic Cotton Crewneck Sweatshirt</a></h3>
             <p class="prod-desc">Heavyweight 100% organic combed cotton with ribbed collar and cuffs.</p>
             <div class="prod-colors">
               <span class="color-dot active" style="background: #3b82f6;" title="Blue"></span>
@@ -320,7 +321,7 @@
               <span class="prod-cat">Men's Clothing</span>
               <div class="prod-rating">★ 4.8 <span>(148)</span></div>
             </div>
-            <h3 class="prod-title open-modal-trigger">Relaxed Fit Linen Button-Down Shirt</h3>
+            <h3 class="prod-title open-modal-trigger"><a href="/product/relaxed-fit-linen-button-down-shirt" class="prod-title-link" data-route="/product/relaxed-fit-linen-button-down-shirt" style="color:inherit;text-decoration:none;">Relaxed Fit Linen Button-Down Shirt</a></h3>
             <p class="prod-desc">Breathable European flax linen with modern spread collar and curved hem.</p>
             <div class="prod-colors">
               <span class="color-dot active" style="background: #e0f2fe;" title="Sky Blue"></span>
@@ -351,7 +352,7 @@
               <span class="prod-cat">Men's Clothing</span>
               <div class="prod-rating">★ 4.7 <span>(92)</span></div>
             </div>
-            <h3 class="prod-title open-modal-trigger">Tailored Slim-Fit Stretch Chinos</h3>
+            <h3 class="prod-title open-modal-trigger"><a href="/product/tailored-slim-fit-stretch-chinos" class="prod-title-link" data-route="/product/tailored-slim-fit-stretch-chinos" style="color:inherit;text-decoration:none;">Tailored Slim-Fit Stretch Chinos</a></h3>
             <p class="prod-desc">Cotton twill infused with 3% elastane for comfortable all-day flexibility.</p>
             <div class="prod-colors">
               <span class="color-dot active" style="background: #cbd5e1;" title="Khaki Grey"></span>
@@ -384,7 +385,7 @@
               <span class="prod-cat">Women's Clothing</span>
               <div class="prod-rating">★ 4.9 <span>(204)</span></div>
             </div>
-            <h3 class="prod-title open-modal-trigger">A-Line Tiered Cotton Midi Dress</h3>
+            <h3 class="prod-title open-modal-trigger"><a href="/product/a-line-tiered-cotton-midi-dress" class="prod-title-link" data-route="/product/a-line-tiered-cotton-midi-dress" style="color:inherit;text-decoration:none;">A-Line Tiered Cotton Midi Dress</a></h3>
             <p class="prod-desc">Flowing silhouette cut from airy organic poplin with subtle side pockets.</p>
             <div class="prod-colors">
               <span class="color-dot active" style="background: #38bdf8;" title="Sky Blue"></span>
@@ -416,7 +417,7 @@
               <span class="prod-cat">Women's Clothing</span>
               <div class="prod-rating">★ 4.8 <span>(165)</span></div>
             </div>
-            <h3 class="prod-title open-modal-trigger">Ribbed Knit Lightweight Cardigan</h3>
+            <h3 class="prod-title open-modal-trigger"><a href="/product/ribbed-knit-lightweight-cardigan" class="prod-title-link" data-route="/product/ribbed-knit-lightweight-cardigan" style="color:inherit;text-decoration:none;">Ribbed Knit Lightweight Cardigan</a></h3>
             <p class="prod-desc">Fine-gauge merino wool blend with tortoiseshell buttons and V-neckline.</p>
             <div class="prod-colors">
               <span class="color-dot active" style="background: #bae6fd;" title="Light Azure"></span>
@@ -449,7 +450,7 @@
               <span class="prod-cat">Footwear</span>
               <div class="prod-rating">★ 4.9 <span>(418)</span></div>
             </div>
-            <h3 class="prod-title open-modal-trigger">Minimalist Everyday Leather Sneakers</h3>
+            <h3 class="prod-title open-modal-trigger"><a href="/product/minimalist-everyday-leather-sneakers" class="prod-title-link" data-route="/product/minimalist-everyday-leather-sneakers" style="color:inherit;text-decoration:none;">Minimalist Everyday Leather Sneakers</a></h3>
             <p class="prod-desc">Cushioned memory foam insole with Italian Nappa leather and natural rubber sole.</p>
             <div class="prod-colors">
               <span class="color-dot active" style="background: #ffffff;" title="White"></span>
@@ -480,7 +481,7 @@
               <span class="prod-cat">Footwear</span>
               <div class="prod-rating">★ 4.8 <span>(176)</span></div>
             </div>
-            <h3 class="prod-title open-modal-trigger">Cushioned Casual Recovery Slides</h3>
+            <h3 class="prod-title open-modal-trigger"><a href="/product/cushioned-casual-recovery-slides" class="prod-title-link" data-route="/product/cushioned-casual-recovery-slides" style="color:inherit;text-decoration:none;">Cushioned Casual Recovery Slides</a></h3>
             <p class="prod-desc">Dual-density EVA foam contoured footbed with non-slip textured tread.</p>
             <div class="prod-colors">
               <span class="color-dot active" style="background: #bae6fd;" title="Sky Blue"></span>
@@ -514,7 +515,7 @@
               <span class="prod-cat">Accessories</span>
               <div class="prod-rating">★ 4.9 <span>(294)</span></div>
             </div>
-            <h3 class="prod-title open-modal-trigger">Water-Resistant Commuter Backpack</h3>
+            <h3 class="prod-title open-modal-trigger"><a href="/product/water-resistant-commuter-backpack" class="prod-title-link" data-route="/product/water-resistant-commuter-backpack" style="color:inherit;text-decoration:none;">Water-Resistant Commuter Backpack</a></h3>
             <p class="prod-desc">15-inch padded laptop sleeve, waterproof ballistic nylon, and luggage pass-through.</p>
             <div class="prod-colors">
               <span class="color-dot active" style="background: #0284c7;" title="Navy Blue"></span>
@@ -546,7 +547,7 @@
               <span class="prod-cat">Accessories</span>
               <div class="prod-rating">★ 4.8 <span>(115)</span></div>
             </div>
-            <h3 class="prod-title open-modal-trigger">Everyday Heavy Canvas Tote Bag</h3>
+            <h3 class="prod-title open-modal-trigger"><a href="/product/everyday-heavy-canvas-tote-bag" class="prod-title-link" data-route="/product/everyday-heavy-canvas-tote-bag" style="color:inherit;text-decoration:none;">Everyday Heavy Canvas Tote Bag</a></h3>
             <p class="prod-desc">18oz durable organic cotton canvas with reinforced brass rivets and internal key fob.</p>
             <div class="prod-colors">
               <span class="color-dot active" style="background: #e0f2fe;" title="Sky Blue"></span>
@@ -896,7 +897,7 @@
     <div class="footer-container">
       <div class="footer-brand">
         <div class="brand-logo">
-          <img src="logo.png" alt="Skylo Logo" class="brand-logo-img">
+          <img src="/logo.png" alt="Skylo Logo" class="brand-logo-img">
           <span class="logo-text">Skylo</span>
         </div>
         <p class="footer-desc">
@@ -912,11 +913,11 @@
 
       <div class="footer-nav-col">
         <h4>Shop Categories</h4>
-        <a href="#products" class="footer-cat-link" data-cat="men">Men's Clothing</a>
-        <a href="#products" class="footer-cat-link" data-cat="women">Women's Clothing</a>
-        <a href="#products" class="footer-cat-link" data-cat="footwear">Footwear & Shoes</a>
-        <a href="#products" class="footer-cat-link" data-cat="accessories">Bags & Accessories</a>
-        <a href="#products" class="footer-cat-link" data-cat="all">All Products</a>
+        <a href="/category/men" class="footer-cat-link" data-cat="men" data-route="/category/men">Men's Clothing</a>
+        <a href="/category/women" class="footer-cat-link" data-cat="women" data-route="/category/women">Women's Clothing</a>
+        <a href="/category/footwear" class="footer-cat-link" data-cat="footwear" data-route="/category/footwear">Footwear & Shoes</a>
+        <a href="/category/accessories" class="footer-cat-link" data-cat="accessories" data-route="/category/accessories">Bags & Accessories</a>
+        <a href="/shop" class="footer-cat-link" data-cat="all" data-route="/shop">All Products</a>
       </div>
 
       <div class="footer-nav-col">
@@ -925,20 +926,20 @@
           <strong>Phone: +92 03367657232</strong>
         </a>
         <a href="mailto:support@skylo.com">Email: support@skylo.com</a>
-        <a href="#contact">Contact Support Center</a>
-        <a href="track-order.html">Track Your Order</a>
-        <a href="#">Shipping & Returns Policy</a>
-        <a href="#">Size Guide</a>
+        <a href="/contact" data-route="/contact">Contact Support Center</a>
+        <a href="/track-order.html">Track Your Order</a>
+        <a href="/shop" data-route="/shop">Shipping & Returns Policy</a>
+        <a href="/shop" data-route="/shop">Size Guide</a>
       </div>
 
       <div class="footer-nav-col">
         <h4>Company</h4>
-        <a href="#about">About Skylo</a>
-        <a href="#about">Sustainability</a>
-        <a href="#">Careers</a>
-        <a href="#">Press & Media</a>
-        <a href="#">Privacy Policy</a>
-        <a href="#">Terms of Service</a>
+        <a href="/about" data-route="/about">About Skylo</a>
+        <a href="/about" data-route="/about">Sustainability</a>
+        <a href="/contact" data-route="/contact">Careers</a>
+        <a href="/contact" data-route="/contact">Press & Media</a>
+        <a href="/about" data-route="/about">Privacy Policy</a>
+        <a href="/about" data-route="/about">Terms of Service</a>
       </div>
     </div>
 
@@ -962,7 +963,7 @@
 
     <div class="checkout-modal-header">
       <div class="checkout-modal-logo">
-        <img src="logo.png" alt="Skylo" class="checkout-logo-img">
+        <img src="/logo.png" alt="Skylo" class="checkout-logo-img">
         <span>Skylo Checkout</span>
       </div>
       <button class="checkout-close-btn" id="checkoutCloseBtn" title="Close">&times;</button>
@@ -1031,8 +1032,8 @@
 
   <!-- Supabase JS v2 (UMD — no build tools needed) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="script.js"></script>
+  <script src="/script.js"></script>
   <!-- Supabase + Checkout integration (must load AFTER script.js) -->
-  <script src="supabase-init.js"></script>
+  <script src="/supabase-init.js"></script>
 </body>
 </html>
