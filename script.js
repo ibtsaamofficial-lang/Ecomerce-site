@@ -60,9 +60,9 @@
   renderParallax();
 
   // =========================================================================
-  // 2. Product Catalog Data for Individual Detail View
+  // 2. Product Catalog Data (Single Source of Truth from search-engine.js)
   // =========================================================================
-  const PRODUCTS_DATA = {
+  const PRODUCTS_DATA = window.SKYLO_PRODUCTS_DATA || {
     1: {
       id: 1,
       category: "Men's Clothing",

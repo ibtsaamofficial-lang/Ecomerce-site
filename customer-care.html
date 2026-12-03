@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/customer-care.css">
+  <link rel="stylesheet" href="/search.css">
 </head>
 <body>
 
@@ -74,6 +75,10 @@
       </nav>
 
       <div class="header-actions">
+        <div class="search-box">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" placeholder="Search products..." id="searchInput" aria-label="Search products">
+        </div>
         <a href="/" class="care-back-btn">
           <span>← Back to Store</span>
         </a>
@@ -339,6 +344,8 @@
     </div>
   </footer>
 
+  <script src="/search-engine.js"></script>
   <script src="/customer-care.js"></script>
+  <script src="/search-ui.js"></script>
 </body>
 </html>
