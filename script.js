@@ -730,6 +730,38 @@
     });
   }
 
+  // =========================================================================
+  // 11. Deep-Link Routing for Sitemap URLs (?category=..., ?product=..., ?section=...)
+  // =========================================================================
+  function handleUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+    const cat = params.get('category');
+    const prod = params.get('product');
+    const section = params.get('section');
+
+    if (cat && CATEGORY_NAMES[cat]) {
+      applyCategoryFilter(cat, true);
+    }
+
+    if (prod) {
+      const prodId = parseInt(prod, 10);
+      if (PRODUCTS_DATA[prodId]) {
+        openProductModal(prodId);
+      }
+    }
+
+    if (section === 'about' || section === 'contact') {
+      const target = document.getElementById(section);
+      if (target) {
+        setTimeout(() => {
+          const topOffset = target.getBoundingClientRect().top + window.pageYOffset - 80;
+          window.scrollTo({ top: topOffset, behavior: 'smooth' });
+        }, 100);
+      }
+    }
+  }
+
   // Initialize
   updateCartUI();
+  handleUrlParams();
 })();
