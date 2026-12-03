@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login — Skylo</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="login-page">
+  <div class="login-bg-blur"></div>
+  <div class="login-bg-blur2"></div>
+  <div class="login-card">
+    <div class="login-card-top">
+      <img src="../logo.png" alt="Skylo" class="login-logo">
+      <div class="login-brand">Skylo</div>
+      <div class="login-tagline">Admin Control Panel</div>
+    </div>
+    <div class="login-form-wrap">
+      <h1 class="login-heading">Welcome back 👋</h1>
+      <p class="login-subtext">Sign in with your admin credentials to continue.</p>
+      <form id="loginForm" novalidate>
+        <div class="login-field">
+          <label for="adminEmail">Email Address</label>
+          <input type="email" id="adminEmail" placeholder="admin@skylo.com" required autocomplete="email">
+        </div>
+        <div class="login-field">
+          <label for="adminPassword">Password</label>
+          <input type="password" id="adminPassword" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <div class="login-error" id="loginError"></div>
+        <button type="submit" class="login-btn" id="loginBtn">
+          <span id="loginBtnText">🔐 Sign In to Admin Panel</span>
+        </button>
+      </form>
+      <p style="margin-top:20px;font-size:12px;color:#94a3b8;text-align:center">
+        🔒 Access restricted to authorized administrators only.<br>
+        <a href="../index.html" style="color:#0ea5e9;font-weight:600;">← Back to Skylo Store</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  'use strict';
+  const SUPABASE_URL = 'https://hflokdmvuokaghipijcu.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_SA6TvAo1Cktm2mYmpOljag_bTYYTx44';
+  const { createClient } = window.supabase;
+  const db = createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true }
+  });
+
+  // If already logged in, go to dashboard
+  db.auth.getSession().then(({ data: { session } }) => {
+    if (session) window.location.href = 'dashboard.html';
+  });
+
+  const form     = document.getElementById('loginForm');
+  const emailEl  = document.getElementById('adminEmail');
+  const passEl   = document.getElementById('adminPassword');
+  const errorEl  = document.getElementById('loginError');
+  const btn      = document.getElementById('loginBtn');
+  const btnText  = document.getElementById('loginBtnText');
+
+  function showError(msg) {
+    errorEl.textContent = '⚠️ ' + msg;
+    errorEl.classList.add('show');
+  }
+  function hideError() { errorEl.classList.remove('show'); }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    hideError();
+    const email    = emailEl.value.trim();
+    const password = passEl.value;
+    if (!email || !password) { showError('Please enter your email and password.'); return; }
+
+    btn.disabled  = true;
+    btnText.textContent = '⏳ Signing in…';
+
+    const { data, error } = await db.auth.signInWithPassword({ email, password });
+
+    if (error) {
+      btn.disabled  = false;
+      btnText.textContent = '🔐 Sign In to Admin Panel';
+      showError(error.message || 'Invalid credentials. Please try again.');
+      return;
+    }
+
+    btnText.textContent = '✅ Redirecting…';
+    window.location.href = 'dashboard.html';
+  });
+})();
+</script>
+</body>
+</html>

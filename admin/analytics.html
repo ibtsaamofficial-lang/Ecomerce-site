@@ -1,0 +1,57 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analytics & Reports — Skylo Admin</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="sidebar" id="adminSidebar">
+    <a href="dashboard.html" class="sidebar-brand">
+      <img src="../logo.png" alt="Skylo">
+      <div><div class="sidebar-brand-name">Skylo</div><div class="sidebar-brand-sub">Admin Panel</div></div>
+    </a>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+      <a href="orders.html"><span class="nav-icon">🛒</span> Orders</a>
+      <div class="nav-section-label">Management</div>
+      <a href="products.html" ><span class="nav-icon">👕</span> Products <span class="nav-soon">Soon</span></a>
+      <a href="customers.html" ><span class="nav-icon">👥</span> Customers <span class="nav-soon">Soon</span></a>
+      <a href="analytics.html" class="active"><span class="nav-icon">📈</span> Analytics <span class="nav-soon">Soon</span></a>
+      <div class="nav-section-label">System</div>
+      <a href="settings.html" ><span class="nav-icon">⚙️</span> Settings <span class="nav-soon">Soon</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-user-pill"><div class="admin-avatar" id="adminAvatar">A</div><div><div class="admin-user-name" id="adminUserName">Admin</div><div class="admin-user-email" id="adminUserEmail"></div></div></div>
+      <button class="logout-btn do-logout">🚪 Sign Out</button>
+    </div>
+  </aside>
+  <div class="main-content">
+    <header class="top-header">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="mob-menu-btn" id="mobMenuBtn">☰</button>
+        <div class="page-title">Analytics & Reports</div>
+      </div>
+      <div class="header-right">
+        <a href="dashboard.html" class="hdr-btn">← Dashboard</a>
+        <a href="../index.html" class="hdr-btn" target="_blank">🏪 View Store</a>
+      </div>
+    </header>
+    <div class="content-area">
+      <div class="coming-banner">
+        <div class="ci">📈</div>
+        <h2>Analytics & Reports — Coming Soon</h2>
+        <p>Sales charts, revenue trends, top products, and customer insights.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="auth.js"></script>
+<script>window.requireAdmin();</script>
+</body>
+</html>

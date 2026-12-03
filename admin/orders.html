@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders — Skylo Admin</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="admin-layout">
+
+  <!-- ── Sidebar ───────────────────────────────────────────────────────── -->
+  <aside class="sidebar" id="adminSidebar">
+    <a href="dashboard.html" class="sidebar-brand">
+      <img src="../logo.png" alt="Skylo">
+      <div><div class="sidebar-brand-name">Skylo</div><div class="sidebar-brand-sub">Admin Panel</div></div>
+    </a>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+      <a href="orders.html" class="active"><span class="nav-icon">🛒</span> Orders <span class="nav-badge" id="pendingNavBadge">…</span></a>
+      <div class="nav-section-label">Management</div>
+      <a href="products.html"><span class="nav-icon">👕</span> Products <span class="nav-soon">Soon</span></a>
+      <a href="customers.html"><span class="nav-icon">👥</span> Customers <span class="nav-soon">Soon</span></a>
+      <a href="analytics.html"><span class="nav-icon">📈</span> Analytics <span class="nav-soon">Soon</span></a>
+      <div class="nav-section-label">System</div>
+      <a href="settings.html"><span class="nav-icon">⚙️</span> Settings <span class="nav-soon">Soon</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-user-pill">
+        <div class="admin-avatar" id="adminAvatar">A</div>
+        <div>
+          <div class="admin-user-name" id="adminUserName">Admin</div>
+          <div class="admin-user-email" id="adminUserEmail"></div>
+        </div>
+      </div>
+      <button class="logout-btn do-logout">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- ── Main ──────────────────────────────────────────────────────────── -->
+  <div class="main-content">
+    <header class="top-header">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="mob-menu-btn" id="mobMenuBtn">☰</button>
+        <div>
+          <div class="page-title">Orders Management</div>
+          <div class="page-subtitle" id="ordersSubtitle">Loading orders…</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="hdr-btn" id="refreshBtn">🔄 Refresh</button>
+        <a href="../index.html" class="hdr-btn" target="_blank">🏪 View Store</a>
+      </div>
+    </header>
+
+    <div class="content-area">
+      <div class="panel">
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="Search by name, email, phone, order ID…">
+          </div>
+          <div class="filter-tabs">
+            <button class="filter-tab active" data-status="all">All</button>
+            <button class="filter-tab" data-status="pending">⏳ Pending</button>
+            <button class="filter-tab" data-status="confirmed">✅ Confirmed</button>
+            <button class="filter-tab" data-status="shipped">🚚 Shipped</button>
+            <button class="filter-tab" data-status="delivered">📦 Delivered</button>
+            <button class="filter-tab" data-status="cancelled">❌ Cancelled</button>
+          </div>
+          <select class="sort-select" id="sortSelect">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="highest">Highest Amount</option>
+            <option value="lowest">Lowest Amount</option>
+          </select>
+          <span class="results-count" id="resultsCount"></span>
+        </div>
+
+        <!-- Table -->
+        <div id="ordersTableWrap">
+          <div class="loading-state"><div class="spinner"></div><span>Fetching orders…</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ Order Details Modal ════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="detailsOverlay">
+  <div class="modal" id="detailsModal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Order Details <span id="modalOrderId"></span></div>
+      </div>
+      <button class="modal-close" id="detailsCloseBtn">&times;</button>
+    </div>
+    <div class="modal-body" id="detailsBody"><!-- filled by JS --></div>
+    <div class="modal-actions" id="detailsActions"><!-- filled by JS --></div>
+  </div>
+</div>
+
+<!-- ══ Confirm Cancel Dialog ═════════════════════════════════════════════ -->
+<div class="modal-overlay" id="confirmOverlay">
+  <div class="modal" style="max-width:400px">
+    <div class="confirm-dialog-inner">
+      <span class="confirm-icon">⚠️</span>
+      <div class="confirm-title">Cancel this order?</div>
+      <div class="confirm-msg">This action will mark the order as <strong>Cancelled</strong>. The customer will not be notified automatically. Are you sure?</div>
+      <div class="confirm-btns">
+        <button class="btn btn-ghost" id="cancelNo">No, keep it</button>
+        <button class="btn btn-danger" id="cancelYes">Yes, Cancel Order</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="auth.js"></script>
+<script src="orders.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Skylo Admin</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="admin-layout">
+
+  <!-- ── Sidebar ───────────────────────────────────────────────────────── -->
+  <aside class="sidebar" id="adminSidebar">
+    <a href="dashboard.html" class="sidebar-brand">
+      <img src="../logo.png" alt="Skylo">
+      <div><div class="sidebar-brand-name">Skylo</div><div class="sidebar-brand-sub">Admin Panel</div></div>
+    </a>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="dashboard.html" class="active"><span class="nav-icon">📊</span> Dashboard</a>
+      <a href="orders.html"><span class="nav-icon">🛒</span> Orders <span class="nav-badge" id="pendingNavBadge">…</span></a>
+      <div class="nav-section-label">Management</div>
+      <a href="products.html"><span class="nav-icon">👕</span> Products <span class="nav-soon">Soon</span></a>
+      <a href="customers.html"><span class="nav-icon">👥</span> Customers <span class="nav-soon">Soon</span></a>
+      <a href="analytics.html"><span class="nav-icon">📈</span> Analytics <span class="nav-soon">Soon</span></a>
+      <div class="nav-section-label">System</div>
+      <a href="settings.html"><span class="nav-icon">⚙️</span> Settings <span class="nav-soon">Soon</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-user-pill">
+        <div class="admin-avatar" id="adminAvatar">A</div>
+        <div>
+          <div class="admin-user-name" id="adminUserName">Admin</div>
+          <div class="admin-user-email" id="adminUserEmail"></div>
+        </div>
+      </div>
+      <button class="logout-btn do-logout">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- ── Main ──────────────────────────────────────────────────────────── -->
+  <div class="main-content">
+    <header class="top-header">
+      <div>
+        <button class="mob-menu-btn" id="mobMenuBtn">☰</button>
+      </div>
+      <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-subtitle" id="lastUpdated">Loading…</div>
+      </div>
+      <div class="header-right">
+        <button class="hdr-btn" id="refreshBtn">🔄 Refresh</button>
+        <a href="../index.html" class="hdr-btn" target="_blank">🏪 View Store</a>
+      </div>
+    </header>
+
+    <div class="content-area">
+      <!-- Stats -->
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card" style="--accent:#0ea5e9;--icon-bg:#e0f2fe"><div class="stat-icon">📦</div><div class="stat-label">Total Orders</div><div class="stat-value" id="s-total">—</div></div>
+        <div class="stat-card" style="--accent:#f59e0b;--icon-bg:#fefce8"><div class="stat-icon">⏳</div><div class="stat-label">Pending</div><div class="stat-value" id="s-pending">—</div></div>
+        <div class="stat-card" style="--accent:#3b82f6;--icon-bg:#eff6ff"><div class="stat-icon">✅</div><div class="stat-label">Confirmed</div><div class="stat-value" id="s-confirmed">—</div></div>
+        <div class="stat-card" style="--accent:#8b5cf6;--icon-bg:#f5f3ff"><div class="stat-icon">🚚</div><div class="stat-label">Shipped</div><div class="stat-value" id="s-shipped">—</div></div>
+        <div class="stat-card" style="--accent:#22c55e;--icon-bg:#f0fdf4"><div class="stat-icon">📦</div><div class="stat-label">Delivered</div><div class="stat-value" id="s-delivered">—</div></div>
+        <div class="stat-card" style="--accent:#ef4444;--icon-bg:#fef2f2"><div class="stat-icon">❌</div><div class="stat-label">Cancelled</div><div class="stat-value" id="s-cancelled">—</div></div>
+        <div class="stat-card" style="--accent:#0369a1;--icon-bg:#e0f2fe"><div class="stat-icon">💰</div><div class="stat-label">Total Revenue</div><div class="stat-value" id="s-revenue">—</div></div>
+      </div>
+
+      <!-- Recent Orders -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🕐 Recent Orders</div>
+          <a href="orders.html" class="panel-action">View All Orders →</a>
+        </div>
+        <div id="recentOrdersWrap">
+          <div class="loading-state"><div class="spinner"></div><span>Fetching orders…</span></div>
+        </div>
+      </div>
+    </div><!-- /content-area -->
+  </div><!-- /main-content -->
+</div><!-- /admin-layout -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="auth.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

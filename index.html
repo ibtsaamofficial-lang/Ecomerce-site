@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skylo — Modern Everyday Apparel & Lifestyle</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="checkout-modal.css">
+</head>
+<body>
+
+  <!-- Sky-Blue Gradient & Parallax Cloud Atmosphere Background (Visual Theme Only) -->
+  <div class="sky-fixed-bg" id="skyBg">
+    <div class="sky-sun-glow"></div>
+    <div class="sky-horizon-glow"></div>
+
+    <!-- Soft Fluffy Cloud Layers (Parallax on scroll) -->
+    <div class="clouds-wrapper" id="cloudsWrapper">
+      <!-- Back Layer -->
+      <div class="cloud-layer layer-back" id="layerBack">
+        <div class="cloud-cluster c-back-1">
+          <div class="puff p1"></div><div class="puff p2"></div><div class="puff p3"></div><div class="puff p4"></div><div class="puff p5"></div>
+        </div>
+        <div class="cloud-cluster c-back-2">
+          <div class="puff p1"></div><div class="puff p2"></div><div class="puff p3"></div><div class="puff p4"></div><div class="puff p5"></div>
+        </div>
+        <div class="cloud-cluster c-back-3">
+          <div class="puff p1"></div><div class="puff p2"></div><div class="puff p3"></div><div class="puff p4"></div>
+        </div>
+      </div>
+
+      <!-- Mid Layer -->
+      <div class="cloud-layer layer-mid" id="layerMid">
+        <div class="cloud-cluster c-mid-1">
+          <div class="puff p1"></div><div class="puff p2"></div><div class="puff p3"></div><div class="puff p4"></div><div class="puff p5"></div><div class="puff p6"></div>
+        </div>
+        <div class="cloud-cluster c-mid-2">
+          <div class="puff p1"></div><div class="puff p2"></div><div class="puff p3"></div><div class="puff p4"></div><div class="puff p5"></div>
+        </div>
+        <div class="cloud-cluster c-mid-3">
+          <div class="puff p1"></div><div class="puff p2"></div><div class="puff p3"></div><div class="puff p4"></div><div class="puff p5"></div>
+        </div>
+      </div>
+
+      <!-- Front Layer -->
+      <div class="cloud-layer layer-front" id="layerFront">
+        <div class="cloud-cluster c-front-1">
+          <div class="puff p1"></div><div class="puff p2"></div><div class="puff p3"></div><div class="puff p4"></div><div class="puff p5"></div><div class="puff p6"></div><div class="puff p7"></div>
+        </div>
+        <div class="cloud-cluster c-front-2">
+          <div class="puff p1"></div><div class="puff p2"></div><div class="puff p3"></div><div class="puff p4"></div><div class="puff p5"></div><div class="puff p6"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Announcement Bar with Customer Care Contact -->
+  <div class="announcement-bar">
+    <div class="announcement-content">
+      <span>SPRING SALE: <strong>20% OFF</strong> with code <strong>SPRING20</strong> • Free Shipping over $50</span>
+      <span class="announcement-divider">•</span>
+      <a href="tel:+9203367657232" class="care-top-link">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span>Customer Care: <strong>+92 03367657232</strong></span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-container">
+      <!-- Skylo Brand Logo -->
+      <a href="#" class="brand-logo">
+        <img src="logo.png" alt="Skylo Logo" class="brand-logo-img">
+        <span class="logo-text">Skylo</span>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="nav-links">
+        <a href="#new-arrivals" class="nav-link active">New Arrivals</a>
+        <a href="#categories" class="nav-link">Categories</a>
+        <a href="#products" class="nav-link">Shop All</a>
+        <a href="track-order.html" class="nav-link">Track Order</a>
+        <a href="#contact" class="nav-link">Customer Care</a>
+        <a href="#about" class="nav-link">About Us</a>
+      </nav>
+
+      <!-- Header Utilities -->
+      <div class="header-actions">
+        <div class="search-box">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" placeholder="Search products..." id="searchInput">
+        </div>
+
+        <button class="action-icon-btn" id="wishlistToggleBtn" title="Wishlist">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <span class="badge-count" id="wishlistCount">2</span>
+        </button>
+
+        <button class="action-icon-btn cart-btn" id="cartToggleBtn" title="Shopping Cart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <span class="badge-count" id="cartCount">1</span>
+        </button>
+
+        <a href="#contact" class="header-care-pill" title="Contact Support">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>Support</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Website Content Container -->
+  <main class="store-main">
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="new-arrivals">
+      <div class="hero-glass-container">
+        <div class="hero-badge">
+          <span>NEW SEASON AT SKYLO • 2026</span>
+        </div>
+        <h1 class="hero-title">
+          Modern Style for <span class="gradient-text">Everyday Living</span>
+        </h1>
+        <p class="hero-subtitle">
+          Discover Skylo’s curated collection of premium everyday apparel, shoes, and lifestyle essentials. Designed for effortless comfort and durable quality.
+        </p>
+
+        <div class="hero-buttons">
+          <a href="#products" class="btn btn-primary">
+            <span>Shop Collection</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="#categories" class="btn btn-secondary">
+            <span>Browse Categories</span>
+          </a>
+        </div>
+
+        <!-- Trust Badges -->
+        <div class="trust-strip">
+          <div class="trust-item">
+            <span class="trust-icon">📦</span>
+            <div>
+              <strong>Free Shipping Over $50</strong>
+              <p>Fast delivery worldwide</p>
+            </div>
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon">🔄</span>
+            <div>
+              <strong>30-Day Easy Returns</strong>
+              <p>Hassle-free return policy</p>
+            </div>
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon">📞</span>
+            <div>
+              <strong>24/7 Customer Care</strong>
+              <p>Call +92 03367657232</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clickable Featured Categories Section -->
+    <section class="categories-section" id="categories">
+      <div class="section-header">
+        <div class="section-tag">Interactive Browsing</div>
+        <h2>Featured Categories</h2>
+        <p>Click any category card below to instantly view and browse its products.</p>
+      </div>
+
+      <div class="categories-grid">
+        <!-- Category 1: Men's Clothing -->
+        <div class="cat-card clickable-cat" data-filter="men" role="button" tabindex="0">
+          <div class="cat-visual cat-bg-1">
+            <span class="cat-icon-text">👕</span>
+            <span class="cat-hover-badge">View Products</span>
+          </div>
+          <div class="cat-info">
+            <div class="cat-count">3 Products</div>
+            <h3>Men's Clothing</h3>
+            <p>Shirts, tees, sweatshirts, and trousers tailored for everyday comfort.</p>
+            <span class="cat-link">Browse Men's &rarr;</span>
+          </div>
+        </div>
+
+        <!-- Category 2: Women's Clothing -->
+        <div class="cat-card clickable-cat" data-filter="women" role="button" tabindex="0">
+          <div class="cat-visual cat-bg-2">
+            <span class="cat-icon-text">👗</span>
+            <span class="cat-hover-badge">View Products</span>
+          </div>
+          <div class="cat-info">
+            <div class="cat-count">3 Products</div>
+            <h3>Women's Clothing</h3>
+            <p>Dresses, lightweight knitwear, blouses, and relaxed-fit pants.</p>
+            <span class="cat-link">Browse Women's &rarr;</span>
+          </div>
+        </div>
+
+        <!-- Category 3: Shoes & Footwear -->
+        <div class="cat-card clickable-cat" data-filter="footwear" role="button" tabindex="0">
+          <div class="cat-visual cat-bg-3">
+            <span class="cat-icon-text">👟</span>
+            <span class="cat-hover-badge">View Products</span>
+          </div>
+          <div class="cat-info">
+            <div class="cat-count">3 Products</div>
+            <h3>Shoes & Footwear</h3>
+            <p>Everyday sneakers, cushioned casual slides, and modern leather shoes.</p>
+            <span class="cat-link">Browse Shoes &rarr;</span>
+          </div>
+        </div>
+
+        <!-- Category 4: Bags & Accessories -->
+        <div class="cat-card clickable-cat" data-filter="accessories" role="button" tabindex="0">
+          <div class="cat-visual cat-bg-4">
+            <span class="cat-icon-text">🎒</span>
+            <span class="cat-hover-badge">View Products</span>
+          </div>
+          <div class="cat-info">
+            <div class="cat-count">3 Products</div>
+            <h3>Bags & Accessories</h3>
+            <p>Water-resistant backpacks, leather wallets, and everyday canvas totes.</p>
+            <span class="cat-link">Browse Accessories &rarr;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Products Section with Category Filters -->
+    <section class="products-section" id="products">
+      <div class="section-header">
+        <div class="section-tag">Product Catalog</div>
+        <h2 id="catalogHeading">All Products</h2>
+        <p id="catalogSubtitle">Click on any product card to view its full details and individual specifications.</p>
+
+        <!-- Category Filter Tabs -->
+        <div class="filter-pills" id="filterPillsContainer">
+          <button class="filter-btn active" data-category="all">All Products</button>
+          <button class="filter-btn" data-category="men">Men's Clothing</button>
+          <button class="filter-btn" data-category="women">Women's Clothing</button>
+          <button class="filter-btn" data-category="footwear">Footwear</button>
+          <button class="filter-btn" data-category="accessories">Accessories</button>
+        </div>
+      </div>
+
+      <!-- Expanded Products Grid -->
+      <div class="products-grid" id="productsGrid">
+
+        <!-- ================= Men's Clothing ================= -->
+        <!-- Product 1 -->
+        <div class="product-card" data-category="men" data-id="1">
+          <div class="prod-badge">Bestseller</div>
+          <button class="wishlist-btn" title="Add to wishlist" data-wishlist-id="1">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          </button>
+          <div class="prod-thumb prod-bg-blue open-modal-trigger">
+            <div class="product-icon-display">👕</div>
+            <span class="quick-view-tag">Click to View Details</span>
+          </div>
+          <div class="prod-details">
+            <div class="prod-meta">
+              <span class="prod-cat">Men's Clothing</span>
+              <div class="prod-rating">★ 4.9 <span>(312)</span></div>
+            </div>
+            <h3 class="prod-title open-modal-trigger">Classic Cotton Crewneck Sweatshirt</h3>
+            <p class="prod-desc">Heavyweight 100% organic combed cotton with ribbed collar and cuffs.</p>
+            <div class="prod-colors">
+              <span class="color-dot active" style="background: #3b82f6;" title="Blue"></span>
+              <span class="color-dot" style="background: #ffffff;" title="White"></span>
+              <span class="color-dot" style="background: #1e293b;" title="Navy"></span>
+            </div>
+            <div class="prod-footer">
+              <div class="prod-pricing">
+                <span class="prod-price">$68.00</span>
+                <span class="prod-old-price">$85.00</span>
+              </div>
+              <button class="add-to-cart-btn" data-id="1" data-title="Classic Cotton Crewneck Sweatshirt" data-price="68" data-img="👕">
+                <span>Add to Cart</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 2 -->
+        <div class="product-card" data-category="men" data-id="2">
+          <div class="prod-badge">Featured</div>
+          <button class="wishlist-btn" title="Add to wishlist" data-wishlist-id="2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          </button>
+          <div class="prod-thumb prod-bg-sky open-modal-trigger">
+            <div class="product-icon-display">👔</div>
+            <span class="quick-view-tag">Click to View Details</span>
+          </div>
+          <div class="prod-details">
+            <div class="prod-meta">
+              <span class="prod-cat">Men's Clothing</span>
+              <div class="prod-rating">★ 4.8 <span>(148)</span></div>
+            </div>
+            <h3 class="prod-title open-modal-trigger">Relaxed Fit Linen Button-Down Shirt</h3>
+            <p class="prod-desc">Breathable European flax linen with modern spread collar and curved hem.</p>
+            <div class="prod-colors">
+              <span class="color-dot active" style="background: #e0f2fe;" title="Sky Blue"></span>
+              <span class="color-dot" style="background: #ffffff;" title="White"></span>
+            </div>
+            <div class="prod-footer">
+              <div class="prod-pricing">
+                <span class="prod-price">$58.00</span>
+              </div>
+              <button class="add-to-cart-btn" data-id="2" data-title="Relaxed Fit Linen Button-Down Shirt" data-price="58" data-img="👔">
+                <span>Add to Cart</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 3 -->
+        <div class="product-card" data-category="men" data-id="3">
+          <button class="wishlist-btn" title="Add to wishlist" data-wishlist-id="3">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          </button>
+          <div class="prod-thumb prod-bg-white open-modal-trigger">
+            <div class="product-icon-display">👖</div>
+            <span class="quick-view-tag">Click to View Details</span>
+          </div>
+          <div class="prod-details">
+            <div class="prod-meta">
+              <span class="prod-cat">Men's Clothing</span>
+              <div class="prod-rating">★ 4.7 <span>(92)</span></div>
+            </div>
+            <h3 class="prod-title open-modal-trigger">Tailored Slim-Fit Stretch Chinos</h3>
+            <p class="prod-desc">Cotton twill infused with 3% elastane for comfortable all-day flexibility.</p>
+            <div class="prod-colors">
+              <span class="color-dot active" style="background: #cbd5e1;" title="Khaki Grey"></span>
+              <span class="color-dot" style="background: #1e293b;" title="Navy"></span>
+            </div>
+            <div class="prod-footer">
+              <div class="prod-pricing">
+                <span class="prod-price">$64.00</span>
+              </div>
+              <button class="add-to-cart-btn" data-id="3" data-title="Tailored Slim-Fit Stretch Chinos" data-price="64" data-img="👖">
+                <span>Add to Cart</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= Women's Clothing ================= -->
+        <!-- Product 4 -->
+        <div class="product-card" data-category="women" data-id="4">
+          <div class="prod-badge new">New</div>
+          <button class="wishlist-btn" title="Add to wishlist" data-wishlist-id="4">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          </button>
+          <div class="prod-thumb prod-bg-cyan open-modal-trigger">
+            <div class="product-icon-display">👗</div>
+            <span class="quick-view-tag">Click to View Details</span>
+          </div>
+          <div class="prod-details">
+            <div class="prod-meta">
+              <span class="prod-cat">Women's Clothing</span>
+              <div class="prod-rating">★ 4.9 <span>(204)</span></div>
+            </div>
+            <h3 class="prod-title open-modal-trigger">A-Line Tiered Cotton Midi Dress</h3>
+            <p class="prod-desc">Flowing silhouette cut from airy organic poplin with subtle side pockets.</p>
+            <div class="prod-colors">
+              <span class="color-dot active" style="background: #38bdf8;" title="Sky Blue"></span>
+              <span class="color-dot" style="background: #ffffff;" title="White"></span>
+            </div>
+            <div class="prod-footer">
+              <div class="prod-pricing">
+                <span class="prod-price">$89.00</span>
+                <span class="prod-old-price">$110.00</span>
+              </div>
+              <button class="add-to-cart-btn" data-id="4" data-title="A-Line Tiered Cotton Midi Dress" data-price="89" data-img="👗">
+                <span>Add to Cart</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 5 -->
+        <div class="product-card" data-category="women" data-id="5">
+          <button class="wishlist-btn" title="Add to wishlist" data-wishlist-id="5">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          </button>
+          <div class="prod-thumb prod-bg-sky open-modal-trigger">
+            <div class="product-icon-display">🧥</div>
+            <span class="quick-view-tag">Click to View Details</span>
+          </div>
+          <div class="prod-details">
+            <div class="prod-meta">
+              <span class="prod-cat">Women's Clothing</span>
+              <div class="prod-rating">★ 4.8 <span>(165)</span></div>
+            </div>
+            <h3 class="prod-title open-modal-trigger">Ribbed Knit Lightweight Cardigan</h3>
+            <p class="prod-desc">Fine-gauge merino wool blend with tortoiseshell buttons and V-neckline.</p>
+            <div class="prod-colors">
+              <span class="color-dot active" style="background: #bae6fd;" title="Light Azure"></span>
+              <span class="color-dot" style="background: #f1f5f9;" title="Cream"></span>
+            </div>
+            <div class="prod-footer">
+              <div class="prod-pricing">
+                <span class="prod-price">$74.00</span>
+              </div>
+              <button class="add-to-cart-btn" data-id="5" data-title="Ribbed Knit Lightweight Cardigan" data-price="74" data-img="🧥">
+                <span>Add to Cart</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= Footwear ================= -->
+        <!-- Product 6 -->
+        <div class="product-card" data-category="footwear" data-id="6">
+          <div class="prod-badge">Bestseller</div>
+          <button class="wishlist-btn" title="Add to wishlist" data-wishlist-id="6">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          </button>
+          <div class="prod-thumb prod-bg-white open-modal-trigger">
+            <div class="product-icon-display">👟</div>
+            <span class="quick-view-tag">Click to View Details</span>
+          </div>
+          <div class="prod-details">
+            <div class="prod-meta">
+              <span class="prod-cat">Footwear</span>
+              <div class="prod-rating">★ 4.9 <span>(418)</span></div>
+            </div>
+            <h3 class="prod-title open-modal-trigger">Minimalist Everyday Leather Sneakers</h3>
+            <p class="prod-desc">Cushioned memory foam insole with Italian Nappa leather and natural rubber sole.</p>
+            <div class="prod-colors">
+              <span class="color-dot active" style="background: #ffffff;" title="White"></span>
+              <span class="color-dot" style="background: #0284c7;" title="Blue Accent"></span>
+            </div>
+            <div class="prod-footer">
+              <div class="prod-pricing">
+                <span class="prod-price">$110.00</span>
+              </div>
+              <button class="add-to-cart-btn" data-id="6" data-title="Minimalist Everyday Leather Sneakers" data-price="110" data-img="👟">
+                <span>Add to Cart</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 7 -->
+        <div class="product-card" data-category="footwear" data-id="7">
+          <button class="wishlist-btn" title="Add to wishlist" data-wishlist-id="7">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          </button>
+          <div class="prod-thumb prod-bg-blue open-modal-trigger">
+            <div class="product-icon-display">🩴</div>
+            <span class="quick-view-tag">Click to View Details</span>
+          </div>
+          <div class="prod-details">
+            <div class="prod-meta">
+              <span class="prod-cat">Footwear</span>
+              <div class="prod-rating">★ 4.8 <span>(176)</span></div>
+            </div>
+            <h3 class="prod-title open-modal-trigger">Cushioned Casual Recovery Slides</h3>
+            <p class="prod-desc">Dual-density EVA foam contoured footbed with non-slip textured tread.</p>
+            <div class="prod-colors">
+              <span class="color-dot active" style="background: #bae6fd;" title="Sky Blue"></span>
+              <span class="color-dot" style="background: #0f172a;" title="Black"></span>
+            </div>
+            <div class="prod-footer">
+              <div class="prod-pricing">
+                <span class="prod-price">$45.00</span>
+                <span class="prod-old-price">$55.00</span>
+              </div>
+              <button class="add-to-cart-btn" data-id="7" data-title="Cushioned Casual Recovery Slides" data-price="45" data-img="🩴">
+                <span>Add to Cart</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= Bags & Accessories ================= -->
+        <!-- Product 8 -->
+        <div class="product-card" data-category="accessories" data-id="8">
+          <div class="prod-badge">Popular</div>
+          <button class="wishlist-btn" title="Add to wishlist" data-wishlist-id="8">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          </button>
+          <div class="prod-thumb prod-bg-cyan open-modal-trigger">
+            <div class="product-icon-display">🎒</div>
+            <span class="quick-view-tag">Click to View Details</span>
+          </div>
+          <div class="prod-details">
+            <div class="prod-meta">
+              <span class="prod-cat">Accessories</span>
+              <div class="prod-rating">★ 4.9 <span>(294)</span></div>
+            </div>
+            <h3 class="prod-title open-modal-trigger">Water-Resistant Commuter Backpack</h3>
+            <p class="prod-desc">15-inch padded laptop sleeve, waterproof ballistic nylon, and luggage pass-through.</p>
+            <div class="prod-colors">
+              <span class="color-dot active" style="background: #0284c7;" title="Navy Blue"></span>
+              <span class="color-dot" style="background: #0f172a;" title="Black"></span>
+            </div>
+            <div class="prod-footer">
+              <div class="prod-pricing">
+                <span class="prod-price">$79.00</span>
+                <span class="prod-old-price">$95.00</span>
+              </div>
+              <button class="add-to-cart-btn" data-id="8" data-title="Water-Resistant Commuter Backpack" data-price="79" data-img="🎒">
+                <span>Add to Cart</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 9 -->
+        <div class="product-card" data-category="accessories" data-id="9">
+          <button class="wishlist-btn" title="Add to wishlist" data-wishlist-id="9">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          </button>
+          <div class="prod-thumb prod-bg-sky open-modal-trigger">
+            <div class="product-icon-display">👜</div>
+            <span class="quick-view-tag">Click to View Details</span>
+          </div>
+          <div class="prod-details">
+            <div class="prod-meta">
+              <span class="prod-cat">Accessories</span>
+              <div class="prod-rating">★ 4.8 <span>(115)</span></div>
+            </div>
+            <h3 class="prod-title open-modal-trigger">Everyday Heavy Canvas Tote Bag</h3>
+            <p class="prod-desc">18oz durable organic cotton canvas with reinforced brass rivets and internal key fob.</p>
+            <div class="prod-colors">
+              <span class="color-dot active" style="background: #e0f2fe;" title="Sky Blue"></span>
+              <span class="color-dot" style="background: #ffffff;" title="Natural White"></span>
+            </div>
+            <div class="prod-footer">
+              <div class="prod-pricing">
+                <span class="prod-price">$38.00</span>
+              </div>
+              <button class="add-to-cart-btn" data-id="9" data-title="Everyday Heavy Canvas Tote Bag" data-price="38" data-img="👜">
+                <span>Add to Cart</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Dedicated Customer Care & Contact Us Section -->
+    <section class="contact-section" id="contact">
+      <div class="contact-glass-card">
+        <div class="contact-header">
+          <div class="section-tag">Help & Assistance</div>
+          <h2>Customer Care & Contact Us</h2>
+          <p>We're here to assist you with order tracking, sizing guidance, exchanges, or any questions about Skylo products.</p>
+        </div>
+
+        <div class="contact-grid">
+          <!-- Direct Contact Channels -->
+          <div class="contact-info-col">
+            <!-- Prominent Phone Card -->
+            <div class="contact-channel-card highlight-phone">
+              <div class="channel-icon-wrap">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </div>
+              <div class="channel-details">
+                <span class="channel-label">Customer Support Hotline</span>
+                <a href="tel:+9203367657232" class="phone-number-display">+92 03367657232</a>
+                <span class="channel-sub">Available Monday – Saturday, 9:00 AM – 8:00 PM (PKT)</span>
+              </div>
+              <a href="tel:+9203367657232" class="call-action-btn">
+                <span>Call Now</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </a>
+            </div>
+
+            <div class="contact-channel-card">
+              <div class="channel-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              </div>
+              <div class="channel-details">
+                <span class="channel-label">Email Support</span>
+                <a href="mailto:support@skylo.com" class="channel-link">support@skylo.com</a>
+                <span class="channel-sub">Average response time within 2–4 hours</span>
+              </div>
+            </div>
+
+            <div class="contact-channel-card">
+              <div class="channel-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+              <div class="channel-details">
+                <span class="channel-label">Headquarters & Returns</span>
+                <span class="channel-text">Skylo Distribution Center, Sector 5, Islamabad, Pakistan</span>
+                <span class="channel-sub">Free return label pickups nationwide</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Message Form -->
+          <div class="contact-form-col">
+            <form class="support-form" id="supportForm">
+              <h3>Send Customer Care a Message</h3>
+              <p>Have an inquiry about an order or product? Write to us directly.</p>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="contactName">Your Name</label>
+                  <input type="text" id="contactName" placeholder="e.g. Ali Khan" required>
+                </div>
+                <div class="form-group">
+                  <label for="contactPhone">Phone Number</label>
+                  <input type="tel" id="contactPhone" placeholder="+92 300 1234567">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="contactEmail">Email Address</label>
+                <input type="email" id="contactEmail" placeholder="yourname@example.com" required>
+              </div>
+
+              <div class="form-group">
+                <label for="contactSubject">Inquiry Topic</label>
+                <select id="contactSubject">
+                  <option value="order">Order Tracking & Delivery</option>
+                  <option value="product">Product Details & Sizing</option>
+                  <option value="returns">Returns & Refunds</option>
+                  <option value="general">General Question</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="contactMessage">Message</label>
+                <textarea id="contactMessage" rows="4" placeholder="How can our customer care team help you today?" required></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary form-submit-btn">
+                <span>Submit to Customer Care</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="story-section" id="about">
+      <div class="story-glass-card">
+        <div class="story-text">
+          <div class="section-tag">About Skylo</div>
+          <h2>Crafted With Purpose, Built To Last</h2>
+          <p>
+            At Skylo, we design everyday modern wardrobe essentials focused on longevity, comfort, and versatile style. By partnering directly with certified ethical manufacturers, we provide top-tier clothing at transparent prices.
+          </p>
+          <div class="story-pillars">
+            <div class="pillar">
+              <div class="pillar-icon">🌿</div>
+              <h4>Sustainable Fabrics</h4>
+              <p>100% organic cotton, recycled fibers, and low-impact dyes.</p>
+            </div>
+            <div class="pillar">
+              <div class="pillar-icon">⭐</div>
+              <h4>Direct-to-Consumer</h4>
+              <p>Zero retail markups. Fair pricing year-round.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="story-visual">
+          <div class="highlight-stat-box">
+            <div class="stat-big">150,000+</div>
+            <div class="stat-sub">Happy Skylo Customers</div>
+            <div class="stat-divider"></div>
+            <div class="stat-small">★ 4.9 Average Rating from 12,000+ Verified Reviews</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Customer Reviews Section -->
+    <section class="reviews-section" id="reviews">
+      <div class="section-header">
+        <div class="section-tag">Verified Feedback</div>
+        <h2>What Our Customers Say</h2>
+        <p>Real reviews from verified Skylo shoppers.</p>
+      </div>
+
+      <div class="reviews-grid">
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-quote">"The quality of the cotton sweatshirt exceeded my expectations. Soft fabric, fits true to size, and held up perfectly after multiple washes."</p>
+          <div class="reviewer-meta">
+            <div class="reviewer-avatar">JD</div>
+            <div>
+              <strong>James Davies</strong>
+              <span>Verified Customer • New York, NY</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-quote">"Fast shipping and gorgeous presentation. I called their customer care team regarding sizing and got immediate, polite assistance. Highly recommended!"</p>
+          <div class="reviewer-meta">
+            <div class="reviewer-avatar">SC</div>
+            <div>
+              <strong>Sarah Campbell</strong>
+              <span>Verified Customer • Chicago, IL</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-quote">"The commuter backpack has plenty of pockets for my laptop and chargers. Clean minimalist look and great weather resistance."</p>
+          <div class="reviewer-meta">
+            <div class="reviewer-avatar">MR</div>
+            <div>
+              <strong>Michael Rodriguez</strong>
+              <span>Verified Customer • Austin, TX</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Newsletter Section -->
+    <section class="newsletter-section">
+      <div class="newsletter-card">
+        <div class="newsletter-icon">✉️</div>
+        <h2>Subscribe to the Skylo Newsletter</h2>
+        <p>Sign up to receive updates on new arrivals, exclusive discounts, and <strong>15% OFF</strong> your first order.</p>
+        <form class="newsletter-form" id="newsletterForm">
+          <input type="email" placeholder="Enter your email address..." required id="newsletterEmail">
+          <button type="submit" class="btn btn-primary">Subscribe</button>
+        </form>
+        <span class="newsletter-note">By subscribing you agree to Skylo's Terms of Service & Privacy Policy.</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Interactive Individual Product Detail Modal -->
+  <div class="product-modal-overlay" id="productModalOverlay"></div>
+  <div class="product-modal" id="productModal" role="dialog" aria-modal="true">
+    <button class="modal-close-btn" id="modalCloseBtn" title="Close">&times;</button>
+    <div class="modal-content-grid">
+      <!-- Modal Visual Gallery -->
+      <div class="modal-gallery" id="modalGallery">
+        <div class="modal-main-visual" id="modalMainVisual">👕</div>
+        <div class="modal-badge-row">
+          <span class="modal-badge" id="modalBadge">Bestseller</span>
+          <span class="modal-stock">In Stock & Ready to Ship</span>
+        </div>
+      </div>
+
+      <!-- Modal Product Info -->
+      <div class="modal-info">
+        <div class="modal-category" id="modalCategory">Men's Clothing</div>
+        <h2 class="modal-title" id="modalTitle">Classic Cotton Crewneck Sweatshirt</h2>
+        <div class="modal-rating-row">
+          <span class="modal-stars">★★★★★</span>
+          <span class="modal-reviews-count" id="modalRatingText">4.9 (312 reviews)</span>
+        </div>
+
+        <div class="modal-price-row">
+          <span class="modal-price" id="modalPrice">$68.00</span>
+          <span class="modal-old-price" id="modalOldPrice">$85.00</span>
+          <span class="modal-discount-tag" id="modalDiscountTag">Save 20%</span>
+        </div>
+
+        <p class="modal-desc" id="modalDesc">
+          Heavyweight 100% organic combed cotton with ribbed collar, cuffs, and hem. Pre-shrunk to maintain its shape wash after wash.
+        </p>
+
+        <!-- Size Selector -->
+        <div class="modal-option-section">
+          <label class="option-label">Select Size: <strong id="selectedSizeLabel">M</strong></label>
+          <div class="size-pills" id="modalSizePills">
+            <button class="size-pill" data-size="S">S</button>
+            <button class="size-pill active" data-size="M">M</button>
+            <button class="size-pill" data-size="L">L</button>
+            <button class="size-pill" data-size="XL">XL</button>
+          </div>
+        </div>
+
+        <!-- Color Selector -->
+        <div class="modal-option-section">
+          <label class="option-label">Color: <strong id="selectedColorLabel">Sky Blue</strong></label>
+          <div class="color-options-row">
+            <button class="modal-color-pill active" style="background: #3b82f6;" data-color="Sky Blue" title="Sky Blue"></button>
+            <button class="modal-color-pill" style="background: #ffffff;" data-color="Pure White" title="Pure White"></button>
+            <button class="modal-color-pill" style="background: #0f172a;" data-color="Midnight Navy" title="Midnight Navy"></button>
+          </div>
+        </div>
+
+        <!-- Modal Actions -->
+        <div class="modal-actions-row">
+          <div class="modal-qty-box">
+            <button class="modal-qty-btn" id="modalQtyMinus">-</button>
+            <span class="modal-qty-val" id="modalQtyVal">1</span>
+            <button class="modal-qty-btn" id="modalQtyPlus">+</button>
+          </div>
+          <button class="btn btn-primary modal-add-btn" id="modalAddToCartBtn">
+            <span>Add to Cart</span>
+          </button>
+        </div>
+
+        <!-- Extra Guarantee Row -->
+        <div class="modal-perks">
+          <div class="perk-item">
+            <span>🚚</span> Free Shipping on orders over $50
+          </div>
+          <div class="perk-item">
+            <span>📞</span> Questions? Call Customer Care at <strong>+92 03367657232</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Out Shopping Cart Drawer -->
+  <div class="cart-drawer-overlay" id="cartOverlay"></div>
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+      <div class="cart-title-row">
+        <div class="cart-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <h3>Shopping Cart</h3>
+          <span class="cart-items-counter" id="drawerCartCount">(1)</span>
+        </div>
+        <button class="cart-close-btn" id="cartCloseBtn" title="Close cart">&times;</button>
+      </div>
+
+      <!-- Free Shipping Status -->
+      <div class="shipping-progress">
+        <div class="shipping-label" id="shippingStatus">You've unlocked <strong>FREE Shipping!</strong></div>
+        <div class="shipping-bar-track">
+          <div class="shipping-bar-fill" style="width: 100%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dynamic Cart Item List -->
+    <div class="cart-items" id="cartItemsList"></div>
+
+    <!-- Standard Cart Summary & Checkout -->
+    <div class="cart-footer">
+      <div class="cart-summary-row">
+        <span>Subtotal</span>
+        <span class="cart-subtotal" id="cartSubtotal">$68.00</span>
+      </div>
+      <div class="cart-summary-row subtle">
+        <span>Estimated Shipping</span>
+        <span class="free-tag">FREE</span>
+      </div>
+      <button class="checkout-btn" id="checkoutBtn">
+        <span>Proceed to Checkout</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <div class="cart-guarantee">
+        <span>🔒 Secure 256-Bit SSL Checkout • Support: +92 03367657232</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div class="toast-notification" id="toastNotification">
+    <div class="toast-icon" id="toastIcon">✓</div>
+    <div class="toast-message" id="toastMessage">Item added to cart!</div>
+  </div>
+
+  <!-- Standard E-Commerce Footer with Skylo Branding & Customer Care Phone -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <div class="brand-logo">
+          <img src="logo.png" alt="Skylo Logo" class="brand-logo-img">
+          <span class="logo-text">Skylo</span>
+        </div>
+        <p class="footer-desc">
+          Quality everyday apparel, footwear, and accessories designed with modern minimalist aesthetics and ethical craftsmanship.
+        </p>
+        <div class="footer-socials">
+          <a href="#" class="social-icon" title="Instagram">IG</a>
+          <a href="#" class="social-icon" title="Facebook">FB</a>
+          <a href="#" class="social-icon" title="Twitter / X">X</a>
+          <a href="#" class="social-icon" title="Pinterest">PIN</a>
+        </div>
+      </div>
+
+      <div class="footer-nav-col">
+        <h4>Shop Categories</h4>
+        <a href="#products" class="footer-cat-link" data-cat="men">Men's Clothing</a>
+        <a href="#products" class="footer-cat-link" data-cat="women">Women's Clothing</a>
+        <a href="#products" class="footer-cat-link" data-cat="footwear">Footwear & Shoes</a>
+        <a href="#products" class="footer-cat-link" data-cat="accessories">Bags & Accessories</a>
+        <a href="#products" class="footer-cat-link" data-cat="all">All Products</a>
+      </div>
+
+      <div class="footer-nav-col">
+        <h4>Customer Care</h4>
+        <a href="tel:+9203367657232" class="footer-phone-highlight">
+          <strong>Phone: +92 03367657232</strong>
+        </a>
+        <a href="mailto:support@skylo.com">Email: support@skylo.com</a>
+        <a href="#contact">Contact Support Center</a>
+        <a href="track-order.html">Track Your Order</a>
+        <a href="#">Shipping & Returns Policy</a>
+        <a href="#">Size Guide</a>
+      </div>
+
+      <div class="footer-nav-col">
+        <h4>Company</h4>
+        <a href="#about">About Skylo</a>
+        <a href="#about">Sustainability</a>
+        <a href="#">Careers</a>
+        <a href="#">Press & Media</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 Skylo E-Commerce Inc. All rights reserved. Customer Care Hotline: +92 03367657232.</p>
+      <div class="payment-methods">
+        <span class="pay-pill">Visa</span>
+        <span class="pay-pill">Mastercard</span>
+        <span class="pay-pill">American Express</span>
+        <span class="pay-pill">Apple Pay</span>
+        <span class="pay-pill">PayPal</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       CHECKOUT MODAL — Collect customer info before saving to Supabase
+       ===================================================================== -->
+  <div class="checkout-overlay" id="checkoutOverlay"></div>
+  <div class="checkout-modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle">
+
+    <div class="checkout-modal-header">
+      <div class="checkout-modal-logo">
+        <img src="logo.png" alt="Skylo" class="checkout-logo-img">
+        <span>Skylo Checkout</span>
+      </div>
+      <button class="checkout-close-btn" id="checkoutCloseBtn" title="Close">&times;</button>
+    </div>
+
+    <!-- Order Form -->
+    <form class="checkout-form" id="checkoutForm" novalidate>
+      <h2 class="checkout-form-title" id="checkoutModalTitle">🔒 Secure Order Details</h2>
+      <p class="checkout-form-subtitle">Fill in your details below and we'll confirm your order shortly.</p>
+
+      <div class="ck-field-row">
+        <div class="ck-field">
+          <label for="ckName">Full Name <span class="ck-required">*</span></label>
+          <input type="text" id="ckName" placeholder="e.g. Ali Hassan" required autocomplete="name">
+        </div>
+        <div class="ck-field">
+          <label for="ckEmail">Email Address <span class="ck-required">*</span></label>
+          <input type="email" id="ckEmail" placeholder="you@example.com" required autocomplete="email">
+        </div>
+      </div>
+
+      <div class="ck-field-row">
+        <div class="ck-field">
+          <label for="ckPhone">Phone Number</label>
+          <input type="tel" id="ckPhone" placeholder="+92 3xx xxxxxxx" autocomplete="tel">
+        </div>
+        <div class="ck-field">
+          <label for="ckAddress">Shipping Address <span class="ck-required">*</span></label>
+          <input type="text" id="ckAddress" placeholder="House #, Street, City, Country" required autocomplete="street-address">
+        </div>
+      </div>
+
+      <div class="ck-field">
+        <label for="ckNotes">Order Notes <span class="ck-optional">(optional)</span></label>
+        <textarea id="ckNotes" rows="2" placeholder="Special instructions, preferred delivery time, etc."></textarea>
+      </div>
+
+      <div class="ck-info-banner">
+        <span>📞</span>
+        <span>Need help? Call us at <strong>+92 03367657232</strong> — we're happy to assist!</span>
+      </div>
+
+      <button type="submit" class="ck-submit-btn" id="checkoutSubmitBtn">
+        <span>🛒</span> Place Order
+      </button>
+    </form>
+
+    <!-- Success Panel (shown after order saved) -->
+    <div class="order-success-panel" id="orderSuccessPanel" style="display:none;">
+      <div class="success-icon">✅</div>
+      <h2>Order Placed Successfully!</h2>
+      <p>Thank you for shopping at <strong>Skylo</strong>. Your order has been received and is being reviewed.</p>
+      <div class="order-id-box">
+        Order ID: <strong id="orderIdDisplay">—</strong>
+      </div>
+      <p class="order-next-steps">
+        Our team will confirm your order soon. For queries, call<br>
+        <strong>+92 03367657232</strong>
+      </p>
+      <button class="ck-submit-btn" onclick="document.getElementById('checkoutModal').classList.remove('open');document.getElementById('checkoutOverlay').classList.remove('open');document.body.style.overflow='';">
+        Continue Shopping 🛍️
+      </button>
+    </div>
+
+  </div><!-- /checkout-modal -->
+
+  <!-- Supabase JS v2 (UMD — no build tools needed) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="script.js"></script>
+  <!-- Supabase + Checkout integration (must load AFTER script.js) -->
+  <script src="supabase-init.js"></script>
+</body>
+</html>
