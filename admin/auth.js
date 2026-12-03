@@ -95,12 +95,29 @@
     return (id || '').substring(0, 8).toUpperCase();
   };
 
-  // ── Mobile sidebar toggle ─────────────────────────────────────────────
+  // ── Mobile sidebar toggle + backdrop ─────────────────────────────────
   document.addEventListener('DOMContentLoaded', function () {
     const btn     = document.getElementById('mobMenuBtn');
     const sidebar = document.getElementById('adminSidebar');
     if (btn && sidebar) {
-      btn.addEventListener('click', () => sidebar.classList.toggle('mobile-open'));
+      const backdrop = document.createElement('div');
+      backdrop.className = 'sidebar-backdrop';
+      document.body.appendChild(backdrop);
+
+      function toggleSidebar(forceClose) {
+        const open = forceClose ? false : !sidebar.classList.contains('mobile-open');
+        sidebar.classList.toggle('mobile-open', open);
+        backdrop.classList.toggle('open', open);
+      }
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleSidebar(false);
+      });
+      backdrop.addEventListener('click', () => toggleSidebar(true));
+      sidebar.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => toggleSidebar(true));
+      });
     }
     // Logout buttons
     document.querySelectorAll('.do-logout').forEach(el => {

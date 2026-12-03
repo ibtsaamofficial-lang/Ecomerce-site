@@ -570,4 +570,19 @@
     height: calc(100% - 26px);
   }
   .step-label { margin-top: 0; }
+  .track-field input { font-size: 16px; }
+  .track-back-store-btn { padding: 7px 12px; font-size: 12px; }
+}
+
+@media (max-width: 480px) {
+  .track-main { padding: 28px 12px 56px; }
+  .track-search-card { padding: 24px 16px; border-radius: 20px; }
+  .track-result-card { border-radius: 20px; }
+  .result-meta-grid { grid-template-columns: 1fr; gap: 12px; }
+  .result-order-id { font-size: 17px; }
+  .result-item-row { padding: 10px 12px; gap: 10px; }
+  .result-item-visual { width: 42px; height: 42px; font-size: 22px; }
+  .result-support-bar { flex-direction: column; align-items: stretch; text-align: center; }
+  .track-refresh-btn { width: 100%; min-height: 44px; }
+  .track-back-store-btn { display: none; }
 }

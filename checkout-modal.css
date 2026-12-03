@@ -255,3 +255,33 @@
   color: #64748b;
   line-height: 1.6;
 }
+
+/* ── Mobile & Tablet Optimization ── */
+@media (max-width: 600px) {
+  .checkout-modal {
+    width: 96vw;
+    max-height: 92vh;
+    border-radius: 20px;
+  }
+  .checkout-modal-header {
+    padding: 16px 18px 14px;
+    border-radius: 18px 18px 0 0;
+  }
+  .checkout-form {
+    padding: 20px 18px 20px;
+  }
+  .checkout-form-title {
+    font-size: 19px;
+  }
+  .ck-field input,
+  .ck-field textarea {
+    font-size: 16px;
+    padding: 12px 14px;
+  }
+  .ck-submit-btn {
+    min-height: 48px;
+  }
+  .order-success-panel {
+    padding: 34px 18px 26px;
+  }
+}
