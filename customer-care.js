@@ -115,7 +115,7 @@
       const refNote = orderId ? ` regarding order #${orderId}` : '';
       showFeedback(
         'success',
-        `✅ Thank you, ${name}! Your support request${refNote} has been received. Our Customer Care team (+92 03367657232 / support@skylo.com) will reply to ${email} shortly.`
+        `✅ Thank you, ${name}! Your support request${refNote} has been received. Our Customer Care team (+92 03367657232 / skylosupport@gmail.com) will reply to ${email} shortly.`
       );
       form.reset();
     });
