@@ -249,7 +249,7 @@
 
     // 3. Filter product cards with smooth transition
     let visibleCount = 0;
-    productCards.forEach(card => {
+    document.querySelectorAll('.product-card').forEach(card => {
       const match = (catKey === 'all' || card.dataset.category === catKey);
       if (match) {
         card.style.display = 'flex';
@@ -356,8 +356,14 @@
     modalQty = 1;
     if (modalQtyVal) modalQtyVal.textContent = "1";
 
-    // Populate data
-    if (modalMainVisual) modalMainVisual.textContent = product.img;
+    // Populate data (supports both emoji icons and real HTTPS product images)
+    if (modalMainVisual) {
+      if (product.img && /^https?:\/\//i.test(String(product.img))) {
+        modalMainVisual.innerHTML = `<img src="${product.img}" alt="${product.title}" style="width:100%;height:100%;object-fit:contain;border-radius:18px;max-height:360px;">`;
+      } else {
+        modalMainVisual.textContent = product.img || '🛍️';
+      }
+    }
     if (modalBadge) modalBadge.textContent = product.badge;
     if (modalCategory) modalCategory.textContent = product.category;
     if (modalTitle) modalTitle.textContent = product.title;
@@ -567,7 +573,7 @@
 
       cartItemsList.innerHTML = cartItems.map(item => `
         <div class="cart-item" data-id="${item.id}">
-          <div class="cart-item-img">${item.img}</div>
+          <div class="cart-item-img">${item.img && /^https?:\/\//i.test(String(item.img)) ? `<img src="${item.img}" alt="${item.title}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">` : item.img}</div>
           <div class="cart-item-info">
             <h4>${item.title}</h4>
             <div class="cart-item-price">$${item.price.toFixed(2)}</div>
@@ -1094,7 +1100,124 @@
     applyRoute(window.location.pathname, window.location.hash, { scroll: true, isInitial: false });
   });
 
+  // =========================================================================
+  // 12. Load Published CJ / Supabase Products into Storefront Grid
+  // =========================================================================
+  async function loadPublishedProductsFromSupabase() {
+    const grid = document.getElementById('productsGrid');
+    if (!grid) return;
+
+    const SUPABASE_URL = 'https://hflokdmvuokaghipijcu.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_SA6TvAo1Cktm2mYmpOljag_bTYYTx44';
+
+    try {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/products?status=eq.published&select=id,cj_pid,sku,slug,title,description,category_key,category_name,brand,images,thumbnail_url,selling_price,in_stock,product_variants(id,name,image_url,selling_price)&order=created_at.desc`,
+        { headers: { apikey: SUPABASE_KEY } }
+      );
+      if (!res.ok) return; // Table not created yet — preserve static catalog cleanly
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length === 0) return;
+
+      rows.forEach((row, idx) => {
+        const numericId = 10000 + idx + 1;
+        const catKey = CATEGORY_NAMES[row.category_key] ? row.category_key : 'accessories';
+        const imgUrl = row.thumbnail_url || (Array.isArray(row.images) && row.images[0]) || '🛍️';
+        const variants = Array.isArray(row.product_variants) ? row.product_variants : [];
+        const price = parseFloat(row.selling_price || 0);
+        const slug = row.slug || slugify(row.title);
+
+        const prodObj = {
+          id: numericId,
+          sku: row.sku || '',
+          brand: row.brand || 'Skylo',
+          categoryKey: catKey,
+          category: CATEGORY_NAMES[catKey] || 'Accessories',
+          title: row.title,
+          price,
+          oldPrice: null,
+          rating: '★ New Arrival',
+          img: imgUrl,
+          badge: 'Imported',
+          inStock: row.in_stock !== false,
+          active: true,
+          slug,
+          url: `/product/${slug}`,
+          desc: row.description || 'Quality everyday essential curated by Skylo.',
+          colors: [{ name: 'Default', hex: '#0ea5e9' }],
+          sizes: variants.length > 0 ? variants.slice(0, 8).map(v => v.name) : ['One Size']
+        };
+
+        PRODUCTS_DATA[numericId] = prodObj;
+        PRODUCT_BY_SLUG[slug] = prodObj;
+
+        const safeTitle = String(row.title || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const safeDesc = String(prodObj.desc).slice(0, 120).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const isUrl = /^https?:\/\//i.test(String(imgUrl));
+
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.dataset.category = catKey;
+        card.dataset.id = String(numericId);
+        card.innerHTML = `
+          <div class="prod-badge">New</div>
+          <div class="prod-thumb prod-bg-blue open-modal-trigger">
+            ${isUrl
+              ? `<img src="${imgUrl}" alt="${safeTitle}" style="width:100%;height:100%;object-fit:cover;border-radius:16px;" loading="lazy">`
+              : `<div class="product-icon-display">${imgUrl}</div>`}
+            <span class="quick-view-tag">Click to View Details</span>
+          </div>
+          <div class="prod-details">
+            <div class="prod-meta">
+              <span class="prod-cat">${prodObj.category}</span>
+              <div class="prod-rating">★ New</div>
+            </div>
+            <h3 class="prod-title open-modal-trigger">
+              <a href="/product/${slug}" class="prod-title-link" data-route="/product/${slug}" style="color:inherit;text-decoration:none;">${safeTitle}</a>
+            </h3>
+            <p class="prod-desc">${safeDesc}</p>
+            <div class="prod-footer">
+              <div class="prod-pricing">
+                <span class="prod-price">$${price.toFixed(2)}</span>
+              </div>
+              <button class="add-to-cart-btn" data-id="${numericId}" data-title="${safeTitle}" data-price="${price}" data-img="${isUrl ? imgUrl : '🛍️'}">
+                <span>Add to Cart</span>
+              </button>
+            </div>
+          </div>
+        `;
+
+        card.querySelectorAll('.open-modal-trigger').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            navigateTo(`/product/${slug}`);
+          });
+        });
+
+        const addBtn = card.querySelector('.add-to-cart-btn');
+        if (addBtn) {
+          addBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            addToCart(numericId, prodObj.title, price, imgUrl, 1);
+            openCart();
+          });
+        }
+
+        grid.appendChild(card);
+      });
+
+      // Re-apply active route filter if user landed directly on /category/... or /product/...
+      if (window.location.pathname.startsWith('/category/') || window.location.pathname.startsWith('/product/')) {
+        applyRoute(window.location.pathname, window.location.hash, { scroll: false, isInitial: false });
+      }
+    } catch (_) {
+      // Silently ignore network/missing-table errors so static storefront stays intact
+    }
+  }
+
   // Initialize
   updateCartUI();
   applyRoute(window.location.pathname, window.location.hash, { scroll: true, isInitial: true });
+  loadPublishedProductsFromSupabase();
 })();

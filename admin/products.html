@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Products Management — Skylo Admin</title>
+  <title>Products &amp; CJ Import — Skylo Admin</title>
   <link rel="icon" href="../logo.png">
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
 <div class="admin-layout">
+
+  <!-- ── Sidebar ───────────────────────────────────────────────────────── -->
   <aside class="sidebar" id="adminSidebar">
     <a href="dashboard.html" class="sidebar-brand">
       <img src="../logo.png" alt="Skylo">
@@ -19,39 +21,122 @@
       <a href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
       <a href="orders.html"><span class="nav-icon">🛒</span> Orders</a>
       <div class="nav-section-label">Management</div>
-      <a href="products.html" class="active"><span class="nav-icon">👕</span> Products <span class="nav-soon">Soon</span></a>
-      <a href="customers.html" ><span class="nav-icon">👥</span> Customers <span class="nav-soon">Soon</span></a>
-      <a href="analytics.html" ><span class="nav-icon">📈</span> Analytics <span class="nav-soon">Soon</span></a>
+      <a href="products.html" class="active"><span class="nav-icon">👕</span> Products</a>
+      <a href="customers.html"><span class="nav-icon">👥</span> Customers <span class="nav-soon">Soon</span></a>
+      <a href="analytics.html"><span class="nav-icon">📈</span> Analytics <span class="nav-soon">Soon</span></a>
       <div class="nav-section-label">System</div>
-      <a href="settings.html" ><span class="nav-icon">⚙️</span> Settings <span class="nav-soon">Soon</span></a>
+      <a href="settings.html"><span class="nav-icon">⚙️</span> Settings <span class="nav-soon">Soon</span></a>
     </nav>
     <div class="sidebar-footer">
-      <div class="admin-user-pill"><div class="admin-avatar" id="adminAvatar">A</div><div><div class="admin-user-name" id="adminUserName">Admin</div><div class="admin-user-email" id="adminUserEmail"></div></div></div>
+      <div class="admin-user-pill">
+        <div class="admin-avatar" id="adminAvatar">A</div>
+        <div>
+          <div class="admin-user-name" id="adminUserName">Admin</div>
+          <div class="admin-user-email" id="adminUserEmail"></div>
+        </div>
+      </div>
       <button class="logout-btn do-logout">🚪 Sign Out</button>
     </div>
   </aside>
+
+  <!-- ── Main ──────────────────────────────────────────────────────────── -->
   <div class="main-content">
     <header class="top-header">
       <div style="display:flex;align-items:center;gap:12px">
         <button class="mob-menu-btn" id="mobMenuBtn">☰</button>
-        <div class="page-title">Products Management</div>
+        <div>
+          <div class="page-title">Products &amp; CJdropshipping Import</div>
+          <div class="page-subtitle" id="productsSubtitle">Search CJdropshipping products, set Skylo selling price &amp; publish</div>
+        </div>
       </div>
       <div class="header-right">
-        <a href="dashboard.html" class="hdr-btn">← Dashboard</a>
+        <button class="hdr-btn" id="cjPingBtn" type="button">🔌 Test CJ Connection</button>
+        <button class="btn btn-primary btn-sm" id="headerImportCjBtn" type="button">📦 Import from CJ</button>
         <a href="../index.html" class="hdr-btn" target="_blank">🏪 View Store</a>
       </div>
     </header>
+
     <div class="content-area">
-      <div class="coming-banner">
-        <div class="ci">👕</div>
-        <h2>Products Management — Coming Soon</h2>
-        <p>Manage your product catalog, inventory, prices, and images.</p>
+
+      <!-- Tabs -->
+      <div class="cj-tabs">
+        <button type="button" class="cj-tab active" data-tab="import">📦 Import from CJ</button>
+        <button type="button" class="cj-tab" data-tab="catalog">🗂️ Imported Catalog <span class="cj-tab-count" id="catalogCount">0</span></button>
       </div>
+
+      <!-- ══ TAB 1: Search & Import from CJ ══════════════════════════════ -->
+      <section id="tabImport">
+        <div class="panel">
+          <div class="filter-bar">
+            <form id="cjSearchForm" class="cj-search-form">
+              <div class="search-wrap" style="flex:1">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="cjKeywordInput" placeholder="Search CJdropshipping (e.g. hoodie, sneakers, backpack)…" required>
+              </div>
+              <button type="submit" class="btn btn-primary" id="cjSearchBtn">Search CJ</button>
+            </form>
+            <span class="results-count" id="cjResultsMeta"></span>
+          </div>
+
+          <div id="cjNoticeArea" class="cj-notice-area" style="display:none;"></div>
+
+          <div id="cjResultsGridWrap">
+            <div class="empty-state">
+              <span class="empty-icon">🔎</span>
+              <p class="empty-title">Search CJdropshipping Products</p>
+              <p class="empty-sub">Enter a keyword above to fetch real products from CJ's official API via your secure Supabase Edge Function.<br>No API keys or tokens are ever exposed in the browser.</p>
+            </div>
+          </div>
+
+          <div class="cj-pagination" id="cjPagination" style="display:none;">
+            <button type="button" class="btn btn-ghost btn-sm" id="cjPrevPage">← Previous</button>
+            <span id="cjPageLabel">Page 1</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="cjNextPage">Next →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ TAB 2: Imported Skylo Catalog ═══════════════════════════════ -->
+      <section id="tabCatalog" style="display:none;">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Imported Products (Supabase <code>products</code> table)</div>
+            <button type="button" class="panel-action" id="refreshCatalogBtn">🔄 Refresh</button>
+          </div>
+          <div id="catalogTableWrap">
+            <div class="loading-state"><div class="spinner"></div><span>Loading imported products…</span></div>
+          </div>
+        </div>
+      </section>
+
     </div>
   </div>
 </div>
+
+<!-- ══ Review & Import Modal ═════════════════════════════════════════════ -->
+<div class="modal-overlay" id="importModalOverlay">
+  <div class="modal" style="max-width:760px">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Review &amp; Import Product <span id="impPidBadge"></span></div>
+      </div>
+      <button class="modal-close" id="importCloseBtn">&times;</button>
+    </div>
+
+    <div class="modal-body" id="importModalBody">
+      <div class="loading-state"><div class="spinner"></div><span>Fetching full product details &amp; variants from CJ…</span></div>
+    </div>
+
+    <div class="modal-actions" id="importModalActions" style="display:none;">
+      <button type="button" class="btn btn-ghost" id="impCancelBtn">Cancel</button>
+      <button type="button" class="btn btn-info" id="impSaveDraftBtn">💾 Import as Draft</button>
+      <button type="button" class="btn btn-primary" id="impPublishBtn">🚀 Import &amp; Publish</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="auth.js"></script>
-<script>window.requireAdmin();</script>
+<script src="products.js"></script>
 </body>
 </html>
