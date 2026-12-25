@@ -50,6 +50,7 @@
         </div>
       </div>
       <div class="header-right">
+        <button class="hdr-btn" id="syncAllTrackingBtn" type="button">🛰️ Sync Tracking</button>
         <button class="hdr-btn" id="refreshBtn">🔄 Refresh</button>
         <a href="../index.html" class="hdr-btn" target="_blank">🏪 View Store</a>
       </div>
@@ -61,15 +62,17 @@
         <div class="filter-bar">
           <div class="search-wrap">
             <span class="search-icon">🔍</span>
-            <input type="text" id="searchInput" placeholder="Search by name, email, phone, order ID…">
+            <input type="text" id="searchInput" placeholder="Search by name, email, phone, Skylo ID, CJ Order ID, tracking #…">
           </div>
           <div class="filter-tabs">
-            <button class="filter-tab active" data-status="all">All</button>
-            <button class="filter-tab" data-status="pending">⏳ Pending</button>
-            <button class="filter-tab" data-status="confirmed">✅ Confirmed</button>
+            <button class="filter-tab active" data-status="all">All Orders</button>
+            <button class="filter-tab" data-status="pending_approval">⏳ Pending Approval</button>
+            <button class="filter-tab" data-status="ready_for_cj">📤 Ready to Send to CJ</button>
+            <button class="filter-tab" data-status="submitted_to_cj">✅ Submitted to CJ</button>
+            <button class="filter-tab" data-status="processing">⚙️ Processing</button>
             <button class="filter-tab" data-status="shipped">🚚 Shipped</button>
             <button class="filter-tab" data-status="delivered">📦 Delivered</button>
-            <button class="filter-tab" data-status="cancelled">❌ Cancelled</button>
+            <button class="filter-tab" data-status="failed">⚠️ Failed</button>
           </div>
           <select class="sort-select" id="sortSelect">
             <option value="newest">Newest First</option>
@@ -100,6 +103,23 @@
     </div>
     <div class="modal-body" id="detailsBody"><!-- filled by JS --></div>
     <div class="modal-actions" id="detailsActions"><!-- filled by JS --></div>
+  </div>
+</div>
+
+<!-- ══ Confirm Send to CJ Modal ══════════════════════════════════════════ -->
+<div class="modal-overlay" id="cjConfirmOverlay">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Confirm Send to CJdropshipping <span id="cjConfirmOrderId"></span></div>
+      </div>
+      <button class="modal-close" id="cjConfirmCloseBtn">&times;</button>
+    </div>
+    <div class="modal-body" id="cjConfirmBody"><!-- filled by JS --></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" id="cjConfirmCancelBtn">Cancel</button>
+      <button type="button" class="btn btn-primary" id="cjConfirmSubmitBtn">🚀 Confirm &amp; Send to CJ</button>
+    </div>
   </div>
 </div>
 

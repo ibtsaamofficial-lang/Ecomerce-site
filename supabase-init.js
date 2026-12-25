@@ -137,11 +137,22 @@
         notes:            notes || null,
         items:            cartItems,
         subtotal:         parseFloat(subtotal.toFixed(2)),
-        status:           'pending'
+        status:           'pending',
+        payment_method:   'cod',
+        payment_status:   'unpaid'
       };
 
       try {
-        const data = await insertOrderREST(orderPayload);
+        let data;
+        try {
+          data = await insertOrderREST(orderPayload);
+        } catch (firstErr) {
+          // Graceful fallback if payment columns migration hasn't been applied yet
+          const fallbackPayload = { ...orderPayload };
+          delete fallbackPayload.payment_method;
+          delete fallbackPayload.payment_status;
+          data = await insertOrderREST(fallbackPayload);
+        }
         const orderId = Array.isArray(data) && data[0] ? data[0].id : null;
 
         // Clear cart

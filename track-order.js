@@ -135,7 +135,7 @@
 
     // 2. Direct REST query fallback
     // If full UUID, filter directly by id; otherwise fetch recent orders and match strictly in-memory
-    let url = `${SUPABASE_URL}/rest/v1/orders?select=id,customer_name,customer_phone,items,subtotal,status,created_at,updated_at`;
+    let url = `${SUPABASE_URL}/rest/v1/orders?select=id,customer_name,customer_phone,items,subtotal,status,payment_method,payment_status,cj_fulfillment_status,cj_tracking_number,cj_shipping_carrier,cj_tracking_events,cj_last_sync_at,created_at,updated_at`;
     if (isFullUuid(cleanId)) {
       url += `&id=eq.${encodeURIComponent(cleanId)}`;
     } else {
@@ -199,27 +199,40 @@
         </div>`;
     } else {
       const steps = [
-        { key: 'pending',   label: 'Order Placed',    icon: '📝' },
-        { key: 'confirmed', label: 'Order Confirmed', icon: '✅' },
-        { key: 'shipped',   label: 'Shipped',         icon: '🚚' },
-        { key: 'delivered', label: 'Delivered',       icon: '📦' }
+        { key: 'pending',    label: 'Order Placed',    icon: '📝' },
+        { key: 'confirmed',  label: 'Confirmed',       icon: '✅' },
+        { key: 'processing', label: 'Processing',      icon: '⚙️' },
+        { key: 'shipped',    label: 'Shipped',         icon: '🚚' },
+        { key: 'delivered',  label: 'Delivered',       icon: '📦' }
       ];
-      const orderRank = { pending: 0, confirmed: 1, shipped: 2, delivered: 3 };
-      const currentIdx = orderRank[status] !== undefined ? orderRank[status] : 0;
+      const fulfill = String(order.cj_fulfillment_status || '').toLowerCase();
+      let effectiveStage = status;
+      if (fulfill === 'delivered' || status === 'delivered') effectiveStage = 'delivered';
+      else if (fulfill === 'shipped' || status === 'shipped' || order.cj_tracking_number) effectiveStage = 'shipped';
+      else if (fulfill === 'processing') effectiveStage = 'processing';
+      else if (status === 'confirmed') effectiveStage = 'confirmed';
+      else effectiveStage = 'pending';
+
+      const orderRank = { pending: 0, confirmed: 1, processing: 2, shipped: 3, delivered: 4 };
+      const currentIdx = orderRank[effectiveStage] !== undefined ? orderRank[effectiveStage] : 0;
+
+      const carrier = order.cj_shipping_carrier || '';
+      const trackNum = order.cj_tracking_number || '';
+      const events = Array.isArray(order.cj_tracking_events) ? order.cj_tracking_events : [];
 
       progressEl.innerHTML = `
         <div class="timeline">
           ${steps.map((s, idx) => {
-            const isCompleted = idx < currentIdx || (idx === currentIdx && status === 'delivered');
-            const isCurrent   = idx === currentIdx && status !== 'delivered';
+            const isCompleted = idx < currentIdx || (idx === currentIdx && effectiveStage === 'delivered');
+            const isCurrent   = idx === currentIdx && effectiveStage !== 'delivered';
             const cls = isCompleted ? 'completed' : (isCurrent ? 'current' : '');
             const circleContent = isCompleted ? '✓' : (idx + 1);
 
             let timeText = '';
             if (idx === 0 && order.created_at) {
               timeText = fmtDate(order.created_at);
-            } else if (idx === currentIdx && idx > 0 && order.updated_at) {
-              timeText = fmtDate(order.updated_at);
+            } else if (idx === currentIdx && idx > 0 && (order.cj_last_sync_at || order.updated_at)) {
+              timeText = fmtDate(order.cj_last_sync_at || order.updated_at);
             }
 
             return `
@@ -231,7 +244,27 @@
                 </div>
               </div>`;
           }).join('')}
-        </div>`;
+        </div>
+        ${(carrier || trackNum) ? `
+          <div style="margin-top:20px;padding:14px 18px;border-radius:14px;background:#f0f9ff;border:1.5px solid #bae6fd;display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px">Shipping Carrier</div>
+              <div style="font-size:15px;font-weight:800;color:#0369a1;margin-top:2px">${esc(carrier || 'Carrier Assigned')}</div>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px">Tracking Number</div>
+              <div style="font-family:monospace;font-size:15px;font-weight:800;color:#0f172a;margin-top:2px">${esc(trackNum || 'Pending')}</div>
+            </div>
+          </div>` : ''}
+        ${events.length > 0 ? `
+          <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:11.5px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:.6px">Live Tracking Updates</div>
+            ${events.slice(0, 10).map(ev => `
+              <div style="font-size:13px;padding:10px 14px;border-radius:12px;background:#ffffff;border:1px solid #e2e8f0;color:#334155">
+                <strong style="color:#0369a1">${esc(ev.trackingDate || ev.time || '')}</strong>
+                ${ev.trackingDate || ev.time ? ' — ' : ''}${esc(ev.trackingContent || ev.info || ev.desc || '')}
+              </div>`).join('')}
+          </div>` : ''}`;
     }
 
     // Meta Grid

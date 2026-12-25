@@ -589,12 +589,19 @@
     }
   }
 
-  function addToCart(id, title, price, img = '🛍️', qty = 1) {
+  function addToCart(id, title, price, img = '🛍️', qty = 1, meta = null) {
     const existing = cartItems.find(i => i.id === id);
     if (existing) {
       existing.qty += qty;
     } else {
-      cartItems.push({ id, title, price, qty, img });
+      const item = { id, title, price, qty, img };
+      if (meta && typeof meta === 'object') {
+        if (meta.product_db_id) item.product_db_id = meta.product_db_id;
+        if (meta.cj_pid) item.cj_pid = meta.cj_pid;
+        if (meta.cj_vid) item.cj_vid = meta.cj_vid;
+        if (meta.variant_name) item.variant_name = meta.variant_name;
+      }
+      cartItems.push(item);
     }
     updateCartUI();
     showToast(`Added ${qty > 1 ? qty + 'x ' : ''}"${title}" to your cart!`);
@@ -1199,7 +1206,10 @@
         if (addBtn) {
           addBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            addToCart(numericId, prodObj.title, price, imgUrl, 1);
+            addToCart(numericId, prodObj.title, price, imgUrl, 1, {
+              product_db_id: row.id,
+              cj_pid: row.cj_pid || null
+            });
             openCart();
           });
         }
