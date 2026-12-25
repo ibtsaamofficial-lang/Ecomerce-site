@@ -19,22 +19,33 @@
   // then falls back to raw REST with explicit apikey header.
   // =========================================================================
   async function insertOrderREST(payload) {
-    // With Supabase sb_publishable_ keys, ONLY send the `apikey` header
-    // (do NOT send sb_publishable_ in Authorization: Bearer, which breaks RLS role mapping).
     const baseHeaders = {
       'Content-Type': 'application/json',
       'apikey':        SUPABASE_KEY,
     };
 
-    // If anonymous sign-in is enabled, attach its real JWT as Bearer
+    // Method 1 (Recommended & RLS-safe): call SECURITY DEFINER RPC `create_skylo_order`
     try {
-      const { data: anonSession } = await window._skyloDb.auth.signInAnonymously();
-      if (anonSession && anonSession.session && anonSession.session.access_token) {
-        baseHeaders['Authorization'] = 'Bearer ' + anonSession.session.access_token;
+      const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/create_skylo_order`, {
+        method: 'POST',
+        headers: baseHeaders,
+        body: JSON.stringify({
+          p_customer_name:    payload.customer_name,
+          p_customer_email:   payload.customer_email,
+          p_customer_phone:   payload.customer_phone,
+          p_shipping_address: payload.shipping_address,
+          p_notes:            payload.notes,
+          p_items:            payload.items,
+          p_subtotal:         payload.subtotal
+        })
+      });
+      if (rpcRes.ok) {
+        const id = await rpcRes.json();
+        return [{ id: typeof id === 'string' ? id : (id?.id || null) }];
       }
-    } catch (_) { /* publishable key only is valid */ }
+    } catch (_) { /* fall back to direct REST INSERT */ }
 
-    // Try 1: INSERT with return=representation
+    // Method 2: direct table INSERT (return=representation, then return=minimal)
     let res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
       method: 'POST',
       headers: { ...baseHeaders, 'Prefer': 'return=representation' },
@@ -45,7 +56,6 @@
       return await res.json();
     }
 
-    // Try 2: Retry with return=minimal (works when RLS allows INSERT without anonymous SELECT)
     const errBody = await res.json().catch(() => ({ message: res.statusText }));
     const errMsg = String(errBody.message || errBody.hint || errBody.details || res.statusText);
     if (res.status === 401 || res.status === 403 || errMsg.toLowerCase().includes('row-level security')) {
