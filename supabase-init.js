@@ -19,24 +19,25 @@
   // then falls back to raw REST with explicit apikey header.
   // =========================================================================
   async function insertOrderREST(payload) {
-    const authHeaders = {
+    // With Supabase sb_publishable_ keys, ONLY send the `apikey` header
+    // (do NOT send sb_publishable_ in Authorization: Bearer, which breaks RLS role mapping).
+    const baseHeaders = {
       'Content-Type': 'application/json',
       'apikey':        SUPABASE_KEY,
-      'Authorization': 'Bearer ' + SUPABASE_KEY,
     };
 
-    // Try 1: sign in anonymously so the JWT carries the anon role
+    // If anonymous sign-in is enabled, attach its real JWT as Bearer
     try {
       const { data: anonSession } = await window._skyloDb.auth.signInAnonymously();
-      if (anonSession && anonSession.session) {
-        authHeaders['Authorization'] = 'Bearer ' + anonSession.session.access_token;
+      if (anonSession && anonSession.session && anonSession.session.access_token) {
+        baseHeaders['Authorization'] = 'Bearer ' + anonSession.session.access_token;
       }
-    } catch (_) { /* keep publishable key header */ }
+    } catch (_) { /* publishable key only is valid */ }
 
-    // Try 2: INSERT with return=representation (returns Order ID if SELECT policy allows)
+    // Try 1: INSERT with return=representation
     let res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
       method: 'POST',
-      headers: { ...authHeaders, 'Prefer': 'return=representation' },
+      headers: { ...baseHeaders, 'Prefer': 'return=representation' },
       body: JSON.stringify(payload)
     });
 
@@ -44,13 +45,13 @@
       return await res.json();
     }
 
-    // Try 3: If RLS allows INSERT but blocks SELECT (secure mode), retry with return=minimal
+    // Try 2: Retry with return=minimal (works when RLS allows INSERT without anonymous SELECT)
     const errBody = await res.json().catch(() => ({ message: res.statusText }));
     const errMsg = String(errBody.message || errBody.hint || errBody.details || res.statusText);
     if (res.status === 401 || res.status === 403 || errMsg.toLowerCase().includes('row-level security')) {
       const minRes = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
         method: 'POST',
-        headers: { ...authHeaders, 'Prefer': 'return=minimal' },
+        headers: { ...baseHeaders, 'Prefer': 'return=minimal' },
         body: JSON.stringify(payload)
       });
       if (minRes.ok) {
