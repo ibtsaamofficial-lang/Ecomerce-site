@@ -19,41 +19,46 @@
   // then falls back to raw REST with explicit apikey header.
   // =========================================================================
   async function insertOrderREST(payload) {
+    const authHeaders = {
+      'Content-Type': 'application/json',
+      'apikey':        SUPABASE_KEY,
+      'Authorization': 'Bearer ' + SUPABASE_KEY,
+    };
+
     // Try 1: sign in anonymously so the JWT carries the anon role
     try {
       const { data: anonSession } = await window._skyloDb.auth.signInAnonymously();
       if (anonSession && anonSession.session) {
-        const anonJwt = anonSession.session.access_token;
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey':        SUPABASE_KEY,
-            'Authorization': 'Bearer ' + anonJwt,
-            'Prefer':        'return=representation'
-          },
-          body: JSON.stringify(payload)
-        });
-        if (res.ok) return await res.json();
+        authHeaders['Authorization'] = 'Bearer ' + anonSession.session.access_token;
       }
-    } catch (_) { /* fall through */ }
+    } catch (_) { /* keep publishable key header */ }
 
-    // Try 2: raw REST with publishable key as bearer
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
+    // Try 2: INSERT with return=representation (returns Order ID if SELECT policy allows)
+    let res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey':        SUPABASE_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_KEY,
-        'Prefer':        'return=representation'
-      },
+      headers: { ...authHeaders, 'Prefer': 'return=representation' },
       body: JSON.stringify(payload)
     });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ message: res.statusText }));
-      throw new Error(err.message || err.hint || err.details || res.statusText);
+
+    if (res.ok) {
+      return await res.json();
     }
-    return await res.json();
+
+    // Try 3: If RLS allows INSERT but blocks SELECT (secure mode), retry with return=minimal
+    const errBody = await res.json().catch(() => ({ message: res.statusText }));
+    const errMsg = String(errBody.message || errBody.hint || errBody.details || res.statusText);
+    if (res.status === 401 || res.status === 403 || errMsg.toLowerCase().includes('row-level security')) {
+      const minRes = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
+        method: 'POST',
+        headers: { ...authHeaders, 'Prefer': 'return=minimal' },
+        body: JSON.stringify(payload)
+      });
+      if (minRes.ok) {
+        return [{ id: null }];
+      }
+    }
+
+    throw new Error(errMsg);
   }
 
   // =========================================================================
