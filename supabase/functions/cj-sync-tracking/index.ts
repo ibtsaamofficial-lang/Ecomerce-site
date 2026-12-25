@@ -99,11 +99,19 @@ Deno.serve(async (req: Request) => {
 
     const { data: orders, error: fetchErr } = await query;
     if (fetchErr) {
+      console.error('[cj-sync-tracking] Failed to load submitted orders:', fetchErr);
       throw new Error(`Failed to load submitted orders: ${fetchErr.message}`);
     }
 
     if (!orders || orders.length === 0) {
-      return jsonResponse({ ok: true, synced: 0, errors: 0, message: 'No eligible submitted orders to sync.' });
+      console.log('[cj-sync-tracking] No eligible CJ orders found.');
+      return jsonResponse({
+        ok: true,
+        updated: 0,
+        errors: 0,
+        message: 'No eligible CJ orders found',
+        results: [],
+      });
     }
 
     const results: Array<{ orderId: string; ok: boolean; status?: string; trackingNumber?: string | null; error?: string }> = [];
@@ -145,6 +153,7 @@ Deno.serve(async (req: Request) => {
           } catch (trackErr) {
             // Do not fail entire sync if carrier tracking isn't active yet
             const tMsg = trackErr instanceof Error ? trackErr.message : String(trackErr);
+            console.warn(`[cj-sync-tracking] Tracking info pending for order ${order.id} (CJ ${order.cj_order_id}): ${tMsg}`);
             await adminClient.from('cj_audit_logs').insert({
               order_id: order.id,
               action: 'sync_tracking',
@@ -176,7 +185,10 @@ Deno.serve(async (req: Request) => {
           })
           .eq('id', order.id);
 
-        if (updErr) throw new Error(updErr.message);
+        if (updErr) {
+          console.error(`[cj-sync-tracking] DB update failed for order ${order.id}:`, updErr);
+          throw new Error(`Database update failed: ${updErr.message}`);
+        }
 
         await adminClient.from('cj_audit_logs').insert({
           order_id: order.id,
@@ -195,6 +207,7 @@ Deno.serve(async (req: Request) => {
         });
       } catch (orderErr) {
         const msg = orderErr instanceof Error ? orderErr.message : String(orderErr);
+        console.error(`[cj-sync-tracking] Error syncing order ${order.id} (CJ ${order.cj_order_id}):`, msg);
         await adminClient.from('cj_audit_logs').insert({
           order_id: order.id,
           action: 'sync_tracking',
@@ -207,17 +220,23 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    const syncedCount = results.filter((r) => r.ok).length;
+    const updatedCount = results.filter((r) => r.ok).length;
     const errorCount = results.filter((r) => !r.ok).length;
+
+    console.log(`[cj-sync-tracking] Sync complete: ${updatedCount} updated, ${errorCount} error(s).`);
 
     return jsonResponse({
       ok: true,
-      synced: syncedCount,
+      updated: updatedCount,
       errors: errorCount,
+      message: errorCount > 0
+        ? `Tracking synchronization completed with ${errorCount} error(s)`
+        : 'Tracking synchronization completed',
       results,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unexpected tracking sync error.';
-    return jsonResponse({ ok: false, error: message }, 500);
+    console.error('[cj-sync-tracking] Fatal error:', message);
+    return jsonResponse({ ok: false, updated: 0, errors: 1, error: message, message }, 500);
   }
 });

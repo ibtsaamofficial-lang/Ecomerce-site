@@ -41,8 +41,8 @@
       body: JSON.stringify(payload || {}),
     });
     const data = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
-    if (!res.ok || data.error) {
-      throw new Error(data.error || `Request failed (HTTP ${res.status})`);
+    if (!res.ok || data.error || data.ok === false) {
+      throw new Error(data.error || data.message || `Request failed (HTTP ${res.status})`);
     }
     return data;
   }
@@ -461,14 +461,55 @@
   // ═══════════════════════════════════════════════════════════════════════
   // 5. TRACKING SYNC
   // ═══════════════════════════════════════════════════════════════════════
+  function formatSyncResponse(res) {
+    if (!res || res.ok !== true) {
+      return {
+        type: 'error',
+        text: 'Tracking sync failed: invalid response from cj-sync-tracking. Please redeploy the cj-sync-tracking Edge Function.',
+      };
+    }
+
+    const updated = Number.isFinite(Number(res.updated))
+      ? Number(res.updated)
+      : (Number.isFinite(Number(res.synced)) ? Number(res.synced) : null);
+    const errors = Number.isFinite(Number(res.errors)) ? Number(res.errors) : null;
+
+    if (updated === null || errors === null) {
+      return {
+        type: 'error',
+        text: 'Tracking sync failed: unexpected response format. Please redeploy the cj-sync-tracking Edge Function.',
+      };
+    }
+
+    if (updated === 0 && errors === 0) {
+      return {
+        type: 'info',
+        text: res.message || 'No eligible CJ orders found',
+      };
+    }
+
+    if (errors > 0 && updated === 0) {
+      return {
+        type: 'error',
+        text: `Tracking sync failed: ${updated} updated, ${errors} error(s).`,
+      };
+    }
+
+    return {
+      type: errors > 0 ? 'info' : 'success',
+      text: `Tracking sync complete: ${updated} updated, ${errors} error(s).`,
+    };
+  }
+
   async function syncSingleOrder(id, btn) {
     const oldText = btn.textContent;
     btn.disabled = true;
     btn.textContent = '⏳';
     try {
       const res = await callEdge(SYNC_FN_URL, { orderId: id });
-      window.adminToast(`Tracking synced (${res.synced} updated, ${res.errors} errors).`, res.errors ? 'info' : 'success');
-      await fetchOrders();
+      const msg = formatSyncResponse(res);
+      window.adminToast(msg.text, msg.type);
+      if (msg.type !== 'error') await fetchOrders();
     } catch (err) {
       window.adminToast('Sync failed: ' + err.message, 'error');
     } finally {
@@ -483,8 +524,9 @@
     btn.textContent = '⏳ Syncing…';
     try {
       const res = await callEdge(SYNC_FN_URL, {});
-      window.adminToast(`Tracking sync complete: ${res.synced} updated, ${res.errors} error(s).`, res.errors ? 'info' : 'success');
-      await fetchOrders();
+      const msg = formatSyncResponse(res);
+      window.adminToast(msg.text, msg.type);
+      if (msg.type !== 'error') await fetchOrders();
     } catch (err) {
       window.adminToast('Tracking sync failed: ' + err.message, 'error');
     } finally {
