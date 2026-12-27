@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Library — Skylo Admin</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="sidebar" id="adminSidebar">
+    <a href="dashboard.html" class="sidebar-brand">
+      <img src="../logo.png" alt="Skylo">
+      <div><div class="sidebar-brand-name">Skylo</div><div class="sidebar-brand-sub">Admin Panel</div></div>
+    </a>
+    <nav class="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <div class="admin-user-pill">
+        <div class="admin-avatar" id="adminAvatar">A</div>
+        <div>
+          <div class="admin-user-name" id="adminUserName">Admin</div>
+          <div class="admin-user-email" id="adminUserEmail"></div>
+        </div>
+      </div>
+      <button class="logout-btn do-logout">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="mob-menu-btn" id="mobMenuBtn">☰</button>
+        <div>
+          <div class="page-title">Media Library</div>
+          <div class="page-subtitle">Upload, optimize, search, and reuse images across products, categories &amp; pages</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <label class="btn btn-primary btn-sm" style="cursor:pointer;margin:0">
+          ⬆️ Upload Images
+          <input type="file" id="mediaUploadInput" accept="image/jpeg,image/jpg,image/png,image/webp" multiple style="display:none">
+        </label>
+        <a href="/" class="hdr-btn" target="_blank">🏪 Store</a>
+      </div>
+    </header>
+
+    <div class="content-area">
+      <div class="panel">
+        <div class="filter-bar">
+          <div class="search-wrap" style="min-width:200px">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="mediaSearchInput" placeholder="Search filename or alt text…">
+          </div>
+          <span id="mediaCount" style="font-size:13px;font-weight:600;color:#647789">0 images</span>
+          <button type="button" class="hdr-btn" id="refreshMediaBtn">🔄 Refresh</button>
+        </div>
+        <div id="mediaGrid" style="padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px">
+          <div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div><span>Loading media library…</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="auth.js"></script>
+<script src="cms-common.js"></script>
+<script src="media.js"></script>
+</body>
+</html>

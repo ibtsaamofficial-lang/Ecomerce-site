@@ -20,12 +20,37 @@
   const EDGE_FN_URL = `${window._SUPABASE_URL}/functions/v1/cj-api`;
   const STORAGE_BUCKET = 'product-images';
 
-  const SKYLO_CATEGORIES = [
+  let SKYLO_CATEGORIES = [
     { key: 'men', label: "Men's Collection" },
     { key: 'women', label: "Women's Collection" },
     { key: 'footwear', label: 'Footwear' },
     { key: 'accessories', label: 'Accessories' },
   ];
+
+  // Load dynamic categories from Supabase `public.categories` when migration is active
+  async function loadDynamicCategories() {
+    try {
+      const { data, error } = await db.from('categories').select('slug,name,is_active').order('sort_order', { ascending: true });
+      if (!error && Array.isArray(data) && data.length > 0) {
+        SKYLO_CATEGORIES = data.filter(c => c.is_active !== false).map(c => ({ key: c.slug, label: c.name }));
+        const catFilter = document.getElementById('catFilterCategory');
+        if (catFilter) {
+          const cur = catFilter.value;
+          catFilter.innerHTML = `<option value="all">All Categories</option>` +
+            SKYLO_CATEGORIES.map(c => `<option value="${esc(c.key)}">${esc(c.label)}</option>`).join('');
+          catFilter.value = cur || 'all';
+        }
+        const mpCat = document.getElementById('mpCategory');
+        if (mpCat) {
+          const cur = mpCat.value;
+          mpCat.innerHTML = `<option value="">-- Select category --</option>` +
+            SKYLO_CATEGORIES.map(c => `<option value="${esc(c.key)}">${esc(c.label)}</option>`).join('');
+          if (cur) mpCat.value = cur;
+        }
+      }
+    } catch (_) {}
+  }
+  await loadDynamicCategories();
 
   // State
   let catalogRows = [];

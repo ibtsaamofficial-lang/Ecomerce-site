@@ -73,6 +73,8 @@
         </div>
       </div>
     </section>
+
+    <div id="cmsShopSections"></div>
   </main>
 
   <div id="skyloFooter"></div>
@@ -125,7 +127,33 @@
       stockEl.checked = params.get('inStock') === '1';
       sortEl.value = params.get('sort') || 'newest';
 
-      const catalog = await SkyloStore.loadCatalog();
+      const [catalog, dynCats, prodCatsMap] = await Promise.all([
+        SkyloStore.loadCatalog(),
+        SkyloStore.loadCategories(),
+        SkyloStore.loadProductCategoriesMap(),
+      ]);
+
+      // Populate category bar dynamically from Supabase categories
+      const catBar = document.getElementById('shopCatBar');
+      if (catBar && dynCats.length > 0) {
+        catBar.innerHTML = [
+          `<a href="/shop" class="skylo-cat-pill ${activeCat === 'all' ? 'active' : ''}" data-cat="all">All</a>`,
+          `<a href="/new-arrivals" class="skylo-cat-pill ${activeCat === 'new' ? 'active' : ''}" data-cat="new">New Arrivals</a>`,
+          ...dynCats.map(c => `<a href="/category/${encodeURIComponent(c.slug)}" class="skylo-cat-pill ${activeCat === c.slug ? 'active' : ''}" data-cat="${SkyloStore.esc(c.slug)}">${SkyloStore.esc(c.short || c.label)}</a>`)
+        ].join('');
+      }
+      const activeCatObj = dynCats.find(c => c.slug === activeCat);
+      if (activeCatObj) {
+        document.title = `${activeCatObj.label} — Skylo`;
+        document.getElementById('shopHeading').textContent = activeCatObj.label;
+        document.getElementById('shopSubheading').textContent = activeCatObj.desc || `Explore our ${activeCatObj.label}.`;
+        document.getElementById('shopBreadcrumb').innerHTML = `<a href="/">Home</a> / <span>${SkyloStore.esc(activeCatObj.label)}</span>`;
+      }
+
+      // Render published CMS sections for this page
+      const pageKey = path === '/' ? 'home' : path.replace(/^\/+/, '');
+      SkyloStore.renderPageSections(document.getElementById('cmsShopSections'), pageKey, catalog);
+
       const PAGE_SIZE = 12;
       let limit = PAGE_SIZE;
 
@@ -149,7 +177,8 @@
         const sort = sortEl.value;
 
         let list = catalog.filter(p => {
-          if (activeCat !== 'all' && activeCat !== 'new' && p.category_key !== activeCat) return false;
+          const extraCats = prodCatsMap[p.product_db_id || p.id] || [];
+          if (activeCat !== 'all' && activeCat !== 'new' && p.category_key !== activeCat && !extraCats.includes(activeCat)) return false;
           if (activeCat === 'new' && !(p.source === 'cjdropshipping' || /new/i.test(p.badge || '') || p.is_featured)) return false;
           if (q && !(p.title + ' ' + p.description + ' ' + p.category_name + ' ' + p.sku).toLowerCase().includes(q)) return false;
           if (min !== null && !Number.isNaN(min) && p.selling_price < min) return false;

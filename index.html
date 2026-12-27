@@ -105,6 +105,9 @@
       </div>
     </section>
 
+    <!-- Dynamic CMS Sections (Managed via Admin → Website Content Manager) -->
+    <div id="cmsHomeSections"></div>
+
     <!-- Brand Trust & Support -->
     <section class="skylo-section">
       <div class="container">
@@ -163,28 +166,41 @@
     (async function () {
       SkyloStore.renderShell('/');
 
-      // Render categories
+      // Render dynamic categories (real uploaded photos replace emoji placeholders)
+      const allCats = await SkyloStore.loadCategories();
+      const homeCats = allCats.filter(c => c.show_on_home !== false);
       const catEl = document.getElementById('homeCategories');
       if (catEl) {
-        catEl.innerHTML = SkyloStore.CATEGORIES.map(c => `
-          <a href="/category/${c.key}" class="skylo-cat-card">
-            <div class="icon" aria-hidden="true">${c.icon}</div>
-            <h3>${SkyloStore.esc(c.label)}</h3>
-            <span>${SkyloStore.esc(c.desc)}</span>
-          </a>
-        `).join('');
+        catEl.innerHTML = homeCats.map(SkyloStore.renderCategoryCard).join('');
+      }
+
+      const heroCard = document.querySelector('.skylo-hero-card');
+      if (heroCard && homeCats.length > 0) {
+        heroCard.innerHTML = homeCats.slice(0, 4).map(c => `
+          <a href="/category/${encodeURIComponent(c.slug || c.key)}" class="skylo-hero-tile">
+            ${c.image_url
+              ? `<img src="${SkyloStore.esc(c.image_url)}" alt="${SkyloStore.esc(c.label)}" class="hero-tile-img" loading="lazy">`
+              : `<span class="emoji" aria-hidden="true">${SkyloStore.esc(c.icon || '🛍️')}</span>`}
+            <strong>${SkyloStore.esc(c.label)}</strong>
+          </a>`).join('');
       }
 
       // Load real Supabase published products + core catalog
       const catalog = await SkyloStore.loadCatalog();
-      const newArrivals = catalog.slice(0, 4);
-      const bestSellers = catalog.filter(p => /bestseller|featured/i.test(p.badge || '')).slice(0, 4);
-      const trending = catalog.filter(p => /trending|new/i.test(p.badge || '')).slice(0, 4);
+      const [fpNew, fpBest, fpTrend] = await Promise.all([
+        SkyloStore.loadFeaturedProducts('new_arrivals', catalog),
+        SkyloStore.loadFeaturedProducts('best_sellers', catalog),
+        SkyloStore.loadFeaturedProducts('trending', catalog),
+      ]);
+
+      const newArrivals = fpNew.length ? fpNew : catalog.slice(0, 4);
+      const bestSellers = fpBest.length ? fpBest : catalog.filter(p => /bestseller|featured/i.test(p.badge || '')).slice(0, 4);
+      const trending = fpTrend.length ? fpTrend : catalog.filter(p => /trending|new/i.test(p.badge || '')).slice(0, 4);
 
       const mount = (id, list) => {
         const el = document.getElementById(id);
         if (!el) return;
-        const items = list.length >= 4 ? list : catalog.slice(0, 4);
+        const items = list.length > 0 ? list : catalog.slice(0, 4);
         el.innerHTML = items.map(SkyloStore.renderProductCard).join('');
         SkyloStore.bindProductGridEvents(el, catalog);
       };
@@ -192,6 +208,9 @@
       mount('homeNewArrivals', newArrivals);
       mount('homeBestSellers', bestSellers.length ? bestSellers : catalog.slice(0, 4));
       mount('homeTrending', trending.length ? trending : catalog.slice(2, 6));
+
+      // Render published custom sections from Website Content Manager
+      await SkyloStore.renderPageSections(document.getElementById('cmsHomeSections'), 'home', catalog);
 
       document.getElementById('newsletterForm')?.addEventListener('submit', (e) => {
         e.preventDefault();

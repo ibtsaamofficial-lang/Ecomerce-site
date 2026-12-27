@@ -429,6 +429,209 @@
     return typeof id === 'string' ? id : (id?.id || null);
   }
 
+  // ── CMS: Load Dynamic Categories, Featured Products & Page Sections ───
+  let cachedCategories = null;
+  async function loadCategories() {
+    if (cachedCategories) return cachedCategories;
+    try {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/categories?is_active=eq.true&select=*&order=sort_order.asc,created_at.asc`,
+        { headers: { apikey: SUPABASE_KEY } }
+      );
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          cachedCategories = rows.map(c => ({
+            id: c.id,
+            key: c.slug,
+            slug: c.slug,
+            label: c.name,
+            short: c.name.replace(/'s Collection$/i, ''),
+            icon: c.icon || '🛍️',
+            desc: c.description || '',
+            image_url: c.image_url || '',
+            show_on_home: c.show_on_home !== false,
+            sort_order: c.sort_order ?? 0,
+          }));
+          return cachedCategories;
+        }
+      }
+    } catch (_) {}
+    cachedCategories = CATEGORIES.map((c, i) => ({ ...c, id: null, slug: c.key, image_url: '', show_on_home: true, sort_order: i }));
+    return cachedCategories;
+  }
+
+  let cachedProductCats = null;
+  async function loadProductCategoriesMap() {
+    if (cachedProductCats) return cachedProductCats;
+    const map = {};
+    try {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/product_categories?select=product_id,categories(slug)`,
+        { headers: { apikey: SUPABASE_KEY } }
+      );
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          rows.forEach(r => {
+            const slug = r.categories?.slug;
+            if (!slug || !r.product_id) return;
+            if (!map[r.product_id]) map[r.product_id] = [];
+            map[r.product_id].push(slug);
+          });
+        }
+      }
+    } catch (_) {}
+    cachedProductCats = map;
+    return map;
+  }
+
+  async function loadFeaturedProducts(collectionKey, catalog) {
+    try {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/featured_products?collection_key=eq.${encodeURIComponent(collectionKey)}&select=product_id,sort_order&order=sort_order.asc`,
+        { headers: { apikey: SUPABASE_KEY } }
+      );
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          const byId = new Map(catalog.map(p => [String(p.product_db_id || p.id), p]));
+          const picked = rows.map(r => byId.get(String(r.product_id))).filter(Boolean);
+          if (picked.length > 0) return picked;
+        }
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  async function loadPageSections(pageKey) {
+    try {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/page_sections?page_key=eq.${encodeURIComponent(pageKey)}&status=eq.published&is_visible=eq.true&select=*&order=sort_order.asc,created_at.asc`,
+        { headers: { apikey: SUPABASE_KEY } }
+      );
+      if (res.ok) {
+        const rows = await res.json();
+        return Array.isArray(rows) ? rows : [];
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  async function renderPageSections(mountEl, pageKey, catalog) {
+    if (!mountEl) return;
+    const sections = await loadPageSections(pageKey);
+    if (!sections.length) { mountEl.innerHTML = ''; return; }
+    const isMobile = window.innerWidth <= 768;
+    const cats = await loadCategories();
+    const listCatalog = catalog || await loadCatalog();
+
+    const htmlParts = [];
+    for (const s of sections) {
+      const img = (isMobile && s.mobile_image_url) ? s.mobile_image_url : (s.image_url || '');
+      const bg = s.bg_color || '#FFFFFF';
+      const align = s.text_align || 'left';
+      const pos = s.image_position || 'right';
+      const btn = (s.button_text && s.button_url)
+        ? `<a href="${esc(s.button_url)}" class="btn-skylo btn-skylo-primary" style="margin-top:12px">${esc(s.button_text)}</a>`
+        : '';
+
+      if (s.section_type === 'full_width_image' || s.section_type === 'promotional_image') {
+        if (!img) continue;
+        const inner = `<img src="${esc(img)}" alt="${esc(s.title || 'Skylo banner')}" loading="lazy" style="width:100%;max-height:520px;object-fit:contain;background:${esc(bg)};border-radius:14px;display:block">`;
+        htmlParts.push(`<section class="skylo-section" style="background:${esc(bg)};padding:28px 0"><div class="container">${s.button_url ? `<a href="${esc(s.button_url)}" style="display:block">${inner}</a>` : inner}</div></section>`);
+      } else if (s.section_type === 'custom_heading') {
+        htmlParts.push(`
+          <section class="skylo-section" style="background:${esc(bg)};padding:36px 0">
+            <div class="container" style="text-align:${esc(align)};max-width:780px">
+              ${s.subtitle ? `<span class="skylo-eyebrow">${esc(s.subtitle)}</span>` : ''}
+              ${s.title ? `<h2 style="font-size:clamp(22px,3vw,32px);font-weight:800;color:var(--skylo-navy);margin-bottom:8px">${esc(s.title)}</h2>` : ''}
+              ${s.description ? `<p style="font-size:15px;color:var(--skylo-muted);line-height:1.65">${esc(s.description)}</p>` : ''}
+              ${btn}
+            </div>
+          </section>`);
+      } else if (s.section_type === 'featured_collections' || s.section_type === 'category_grid') {
+        const homeCats = cats.filter(c => c.is_active !== false);
+        htmlParts.push(`
+          <section class="skylo-section" style="background:${esc(bg)}">
+            <div class="container">
+              <div class="skylo-section-head">
+                <div>
+                  ${s.title ? `<h2>${esc(s.title)}</h2>` : '<h2>Collections</h2>'}
+                  ${s.description ? `<p>${esc(s.description)}</p>` : ''}
+                </div>
+                ${btn}
+              </div>
+              <div class="skylo-cat-grid">
+                ${homeCats.map(c => renderCategoryCard(c)).join('')}
+              </div>
+            </div>
+          </section>`);
+      } else if (s.section_type === 'featured_product_grid' || s.section_type === 'product_carousel') {
+        const colKey = s.config?.collection_key || 'featured';
+        let prods = await loadFeaturedProducts(colKey, listCatalog);
+        if (!prods.length) prods = listCatalog.slice(0, 4);
+        htmlParts.push(`
+          <section class="skylo-section" style="background:${esc(bg)}">
+            <div class="container">
+              <div class="skylo-section-head">
+                <div>
+                  ${s.title ? `<h2>${esc(s.title)}</h2>` : '<h2>Featured Products</h2>'}
+                  ${s.description ? `<p>${esc(s.description)}</p>` : ''}
+                </div>
+                ${btn}
+              </div>
+              <div class="${s.section_type === 'product_carousel' ? 'skylo-cms-carousel' : 'skylo-grid'}" data-cms-prod-grid>
+                ${prods.map(renderProductCard).join('')}
+              </div>
+            </div>
+          </section>`);
+      } else {
+        // image_banner, image_with_text, two_column_image_text
+        const media = img ? `<div><img src="${esc(img)}" alt="${esc(s.title || '')}" loading="lazy" style="width:100%;max-height:420px;object-fit:contain;border-radius:14px;background:#fff"></div>` : '';
+        const text = `
+          <div style="text-align:${esc(align)}">
+            ${s.subtitle ? `<span class="skylo-eyebrow">${esc(s.subtitle)}</span>` : ''}
+            ${s.title ? `<h2 style="font-size:clamp(22px,3vw,34px);font-weight:800;color:var(--skylo-navy);line-height:1.2;margin-bottom:10px">${esc(s.title)}</h2>` : ''}
+            ${s.description ? `<p style="font-size:15px;color:var(--skylo-muted);line-height:1.65">${esc(s.description)}</p>` : ''}
+            ${btn}
+          </div>`;
+        const gridStyle = (img && pos !== 'top' && pos !== 'background') ? 'grid-template-columns:repeat(auto-fit,minmax(280px,1fr))' : 'grid-template-columns:1fr';
+        if (pos === 'background' && img) {
+          htmlParts.push(`
+            <section class="skylo-section" style="background:linear-gradient(rgba(255,255,255,.86),rgba(255,255,255,.86)),url('${esc(img)}') center/cover no-repeat">
+              <div class="container" style="max-width:860px">${text}</div>
+            </section>`);
+        } else {
+          htmlParts.push(`
+            <section class="skylo-section" style="background:${esc(bg)}">
+              <div class="container">
+                <div style="display:grid;${gridStyle};gap:28px;align-items:center">
+                  ${pos === 'left' || pos === 'top' ? media + text : text + media}
+                </div>
+              </div>
+            </section>`);
+        }
+      }
+    }
+
+    mountEl.innerHTML = htmlParts.join('');
+    mountEl.querySelectorAll('[data-cms-prod-grid]').forEach(g => bindProductGridEvents(g, listCatalog));
+  }
+
+  function renderCategoryCard(c) {
+    const slug = c.slug || c.key;
+    const img = c.image_url || '';
+    return `
+      <a href="/category/${encodeURIComponent(slug)}" class="skylo-cat-card">
+        ${img
+          ? `<div class="skylo-cat-photo"><img src="${esc(img)}" alt="${esc(c.label)}" loading="lazy" decoding="async"></div>`
+          : `<div class="icon" aria-hidden="true">${esc(c.icon || '🛍️')}</div>`}
+        <h3>${esc(c.label)}</h3>
+        <span>${esc(c.desc || '')}</span>
+      </a>`;
+  }
+
   global.SkyloStore = {
     SUPABASE_URL,
     SUPABASE_KEY,
@@ -445,6 +648,12 @@
     updateBadges,
     toast,
     loadCatalog,
+    loadCategories,
+    loadProductCategoriesMap,
+    loadFeaturedProducts,
+    loadPageSections,
+    renderPageSections,
+    renderCategoryCard,
     renderProductCard,
     bindProductGridEvents,
     renderShell,

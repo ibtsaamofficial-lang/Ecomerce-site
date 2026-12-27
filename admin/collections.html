@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Featured Collections &amp; Products — Skylo Admin</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="sidebar" id="adminSidebar">
+    <a href="dashboard.html" class="sidebar-brand">
+      <img src="../logo.png" alt="Skylo">
+      <div><div class="sidebar-brand-name">Skylo</div><div class="sidebar-brand-sub">Admin Panel</div></div>
+    </a>
+    <nav class="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <div class="admin-user-pill">
+        <div class="admin-avatar" id="adminAvatar">A</div>
+        <div>
+          <div class="admin-user-name" id="adminUserName">Admin</div>
+          <div class="admin-user-email" id="adminUserEmail"></div>
+        </div>
+      </div>
+      <button class="logout-btn do-logout">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="mob-menu-btn" id="mobMenuBtn">☰</button>
+        <div>
+          <div class="page-title">Featured Collections &amp; Products</div>
+          <div class="page-subtitle">Control which categories appear on the homepage and curate product sections</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <a href="categories.html" class="hdr-btn">🗂️ Edit Categories</a>
+        <a href="/" class="hdr-btn" target="_blank">🏪 Store</a>
+      </div>
+    </header>
+
+    <div class="content-area">
+      <!-- Homepage Featured Collections -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Homepage Featured Collections</div>
+          <span style="font-size:12px;color:#647789">Toggle visibility &amp; reorder cards shown on skylo.live</span>
+        </div>
+        <div id="homeCatsWrap" style="padding:20px">
+          <div class="loading-state"><div class="spinner"></div><span>Loading categories…</span></div>
+        </div>
+      </div>
+
+      <!-- Featured Product Sections -->
+      <div class="panel">
+        <div class="panel-header" style="flex-wrap:wrap;gap:10px">
+          <div class="panel-title">Product Display Sections</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="collectionSelect" class="sort-select" aria-label="Select product section">
+              <option value="new_arrivals">New Arrivals</option>
+              <option value="best_sellers">Best Sellers</option>
+              <option value="trending">Trending Products</option>
+              <option value="featured">Featured Products</option>
+              <option value="recommendations">Homepage Recommendations</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px">
+          <!-- Selected Products -->
+          <div>
+            <div style="font-size:13px;font-weight:800;color:#123b5d;margin-bottom:10px">Assigned Products (<span id="assignedCount">0</span>)</div>
+            <div id="assignedList" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+
+          <!-- Search & Add Real Products -->
+          <div>
+            <div style="font-size:13px;font-weight:800;color:#123b5d;margin-bottom:10px">Add from Your Products Database</div>
+            <input type="text" id="prodSearchInput" placeholder="Search real products by name or SKU…" style="width:100%;padding:10px 12px;border:1.5px solid #dce7ef;border-radius:8px;font-size:13.5px;margin-bottom:10px">
+            <div id="availableList" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="auth.js"></script>
+<script src="cms-common.js"></script>
+<script src="collections.js"></script>
+</body>
+</html>

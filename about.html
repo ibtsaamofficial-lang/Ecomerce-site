@@ -35,9 +35,13 @@
         </div>
       </div>
     </section>
+    <div id="cmsAboutSections"></div>
   </main>
   <div id="skyloFooter"></div>
   <script src="/assets/skylo-store.js"></script>
-  <script>SkyloStore.renderShell('/about');</script>
+  <script>
+    SkyloStore.renderShell('/about');
+    SkyloStore.renderPageSections(document.getElementById('cmsAboutSections'), 'about');
+  </script>
 </body>
 </html>

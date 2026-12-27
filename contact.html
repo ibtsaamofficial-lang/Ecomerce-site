@@ -72,11 +72,13 @@
         </div>
       </div>
     </section>
+    <div id="cmsContactSections"></div>
   </main>
   <div id="skyloFooter"></div>
   <script src="/assets/skylo-store.js"></script>
   <script>
     SkyloStore.renderShell('/contact');
+    SkyloStore.renderPageSections(document.getElementById('cmsContactSections'), 'contact');
     document.getElementById('contactForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const fb = document.getElementById('cFeedback');

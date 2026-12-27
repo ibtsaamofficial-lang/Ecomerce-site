@@ -1398,6 +1398,51 @@ button, input, select, textarea {
   }
 }
 
+/* Dynamic CMS Category Photos & Product Carousel */
+.skylo-cat-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--skylo-radius-sm);
+  overflow: hidden;
+  background: var(--skylo-soft);
+  margin-bottom: 12px;
+}
+
+.skylo-cat-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.skylo-cat-card:hover .skylo-cat-photo img {
+  transform: scale(1.04);
+}
+
+.skylo-hero-tile img.hero-tile-img {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  margin: 0 auto 8px;
+}
+
+.skylo-cms-carousel {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(220px, 280px);
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 8px;
+}
+
+.skylo-cms-carousel > * {
+  scroll-snap-align: start;
+}
+
 .skylo-pdp-info {
   background: var(--skylo-white);
   border: 1px solid var(--skylo-border);

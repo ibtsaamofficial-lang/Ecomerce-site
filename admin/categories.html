@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Category Management — Skylo Admin</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="sidebar" id="adminSidebar">
+    <a href="dashboard.html" class="sidebar-brand">
+      <img src="../logo.png" alt="Skylo">
+      <div><div class="sidebar-brand-name">Skylo</div><div class="sidebar-brand-sub">Admin Panel</div></div>
+    </a>
+    <nav class="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <div class="admin-user-pill">
+        <div class="admin-avatar" id="adminAvatar">A</div>
+        <div>
+          <div class="admin-user-name" id="adminUserName">Admin</div>
+          <div class="admin-user-email" id="adminUserEmail"></div>
+        </div>
+      </div>
+      <button class="logout-btn do-logout">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="mob-menu-btn" id="mobMenuBtn">☰</button>
+        <div>
+          <div class="page-title">Category Management</div>
+          <div class="page-subtitle">Add, edit, upload images, reorder, and control homepage visibility</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="btn btn-primary btn-sm" id="newCatBtn" type="button">+ Add Category</button>
+        <a href="/" class="hdr-btn" target="_blank">🏪 Store</a>
+      </div>
+    </header>
+
+    <div class="content-area">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">All Categories (<span id="catTotal">0</span>)</div>
+          <button class="hdr-btn" id="refreshCatsBtn" type="button">🔄 Refresh</button>
+        </div>
+        <div id="catsTableWrap">
+          <div class="loading-state"><div class="spinner"></div><span>Loading categories…</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Category Editor Modal -->
+<div class="modal-overlay" id="catModal">
+  <div class="modal-card" style="max-width:680px;width:95%">
+    <div class="modal-header">
+      <div class="modal-title" id="catModalTitle">Add Category</div>
+      <button type="button" class="modal-close" id="catModalClose">&times;</button>
+    </div>
+    <form id="catForm" class="modal-body" style="max-height:78vh;overflow-y:auto" novalidate>
+      <input type="hidden" id="cfId">
+      <div class="detail-grid" style="margin-bottom:14px">
+        <div class="login-field" style="margin:0">
+          <label for="cfName">Category Name *</label>
+          <input type="text" id="cfName" required placeholder="e.g. Footwear">
+        </div>
+        <div class="login-field" style="margin:0">
+          <label for="cfSlug">URL Slug *</label>
+          <input type="text" id="cfSlug" required placeholder="e.g. footwear">
+        </div>
+      </div>
+
+      <div class="login-field" style="margin-bottom:14px">
+        <label for="cfDesc">Short Description</label>
+        <textarea id="cfDesc" rows="2" placeholder="Shown on category card and page header…" style="width:100%;padding:10px 12px;border:1.5px solid #dce7ef;border-radius:10px;font-family:inherit;font-size:14px"></textarea>
+      </div>
+
+      <div class="detail-grid" style="margin-bottom:14px">
+        <div class="login-field" style="margin:0">
+          <label for="cfIcon">Fallback Icon (emoji)</label>
+          <input type="text" id="cfIcon" value="🛍️" maxlength="8">
+        </div>
+        <div class="login-field" style="margin:0">
+          <label for="cfOrder">Display Order</label>
+          <input type="number" id="cfOrder" value="1" min="0">
+        </div>
+      </div>
+
+      <div class="login-field" style="margin-bottom:14px">
+        <label>Category Image (replaces icon on homepage &amp; category cards)</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px">
+          <label class="btn btn-info btn-sm" style="cursor:pointer;margin:0">
+            ⬆️ Upload Image
+            <input type="file" id="cfImageFile" accept="image/jpeg,image/jpg,image/png,image/webp" style="display:none">
+          </label>
+          <button type="button" class="btn btn-ghost btn-sm" id="cfPickMediaBtn">🖼️ Choose from Media Library</button>
+          <button type="button" class="btn btn-danger btn-sm" id="cfClearImgBtn" style="display:none">Remove Image</button>
+        </div>
+        <input type="hidden" id="cfImageUrl">
+      </div>
+
+      <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px">
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;cursor:pointer">
+          <input type="checkbox" id="cfActive" checked style="width:16px;height:16px"> Published / Active
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;cursor:pointer">
+          <input type="checkbox" id="cfShowHome" checked style="width:16px;height:16px"> Show on Homepage Featured Collections
+        </label>
+      </div>
+
+      <!-- Live Card Preview -->
+      <div style="padding:14px;background:#f7fafc;border:1px solid #dce7ef;border-radius:12px">
+        <div style="font-size:11px;font-weight:700;color:#647789;text-transform:uppercase;margin-bottom:10px">Category Card Preview</div>
+        <div id="cfPreview" style="max-width:260px;background:#fff;border:1px solid #dce7ef;border-radius:14px;overflow:hidden"></div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
+        <button type="button" class="btn btn-ghost" id="cfCancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="cfSaveBtn">Save Category</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="auth.js"></script>
+<script src="cms-common.js"></script>
+<script src="categories.js"></script>
+</body>
+</html>
