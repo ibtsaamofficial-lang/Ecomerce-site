@@ -72,31 +72,114 @@
       document.getElementById('pdpBreadcrumb').innerHTML =
         `<a href="/">Home</a> / <a href="/category/${SkyloStore.esc(product.category_key)}">${SkyloStore.esc(SkyloStore.categoryLabel(product.category_key))}</a> / <span>${SkyloStore.esc(product.title)}</span>`;
 
-      const imgs = Array.isArray(product.images) && product.images.length > 0 ? product.images : [];
+      const isVideoUrl = (url) => /\.(mp4|webm|mov|ogg|m3u8)(\?|#|$)/i.test(String(url || ''));
+      const isHttpUrl = (url) => /^https?:\/\//i.test(String(url || '')) || String(url || '').startsWith('/');
+
       const variants = Array.isArray(product.variants) ? product.variants : [];
       const sizes = Array.isArray(product.sizes) ? product.sizes : [];
       const hasCompare = product.compare_at_price && parseFloat(product.compare_at_price) > parseFloat(product.selling_price);
 
-      let selectedImg = imgs[0] || '';
-      let selectedVariant = variants[0] || null;
+      // Build unified, deduplicated media list (product images, real videos, and unique variant images)
+      const mediaItems = [];
+      const mediaIndexByUrl = new Map();
+      function addMedia(rawUrl, typeHint, label) {
+        const url = String(rawUrl || '').trim();
+        if (!url || !isHttpUrl(url)) return -1;
+        if (mediaIndexByUrl.has(url)) return mediaIndexByUrl.get(url);
+        const type = typeHint || (isVideoUrl(url) ? 'video' : 'image');
+        const idx = mediaItems.length;
+        mediaItems.push({ url, type, label: label || product.title });
+        mediaIndexByUrl.set(url, idx);
+        return idx;
+      }
+
+      const rawImages = Array.isArray(product.images) ? product.images : [];
+      rawImages.forEach((u, i) => addMedia(u, isVideoUrl(u) ? 'video' : 'image', `${product.title} — image ${i + 1}`));
+
+      const rawVideos = Array.isArray(product.videos) ? product.videos : [];
+      rawVideos.forEach((v, i) => {
+        const vUrl = typeof v === 'string' ? v : (v?.url || v?.video_url || '');
+        addMedia(vUrl, 'video', `${product.title} — video ${i + 1}`);
+      });
+
+      variants.forEach(v => {
+        if (v && v.image_url) {
+          addMedia(v.image_url, isVideoUrl(v.image_url) ? 'video' : 'image', v.name || product.title);
+        }
+      });
+
+      // Default selected variant = first in-stock variant (or first variant)
+      let selectedVariant = variants.find(v => v.in_stock !== false) || variants[0] || null;
       let selectedSize = sizes[0] || null;
+      let currentIdx = 0;
       let qty = 1;
+
+      const selectedImgUrl = () => {
+        const activeMedia = mediaItems[currentIdx];
+        if (activeMedia && activeMedia.type === 'image') return activeMedia.url;
+        if (selectedVariant && selectedVariant.image_url) return selectedVariant.image_url;
+        const firstImg = mediaItems.find(m => m.type === 'image');
+        return firstImg ? firstImg.url : '';
+      };
+
+      const shortVariantName = (fullName) => {
+        const s = String(fullName || '').trim();
+        const t = String(product.title || '').trim();
+        if (t && s.toLowerCase().startsWith(t.toLowerCase())) {
+          const trimmed = s.slice(t.length).replace(/^[\s\-–—:]+/, '').trim();
+          if (trimmed) return trimmed;
+        }
+        return s || 'Option';
+      };
+
+      const hasMultiMedia = mediaItems.length > 1;
+      const playSvg = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>`;
 
       mount.innerHTML = `
         <div class="skylo-pdp-layout">
-          <div>
-            <div class="skylo-pdp-main-img" id="pdpMainImg">
-              ${selectedImg
-                ? `<img src="${SkyloStore.esc(selectedImg)}" alt="${SkyloStore.esc(product.title)}">`
-                : `<span style="font-size:110px" aria-hidden="true">${SkyloStore.esc(product.emoji || '🛍️')}</span>`}
+          <div class="skylo-gallery" id="pdpGallery" tabindex="0" role="region" aria-label="Product media gallery">
+            <div class="skylo-gallery-stage" id="galleryStage">
+              ${mediaItems.length > 0 ? `
+                <div class="skylo-gallery-track" id="galleryTrack">
+                  ${mediaItems.map((item, i) => `
+                    <div class="skylo-gallery-slide" data-slide-idx="${i}">
+                      ${item.type === 'video'
+                        ? `<video src="${SkyloStore.esc(item.url)}" controls playsinline preload="metadata" aria-label="${SkyloStore.esc(item.label)}"></video>`
+                        : `<img src="${SkyloStore.esc(item.url)}" alt="${SkyloStore.esc(item.label)}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`}
+                    </div>`).join('')}
+                </div>
+                ${hasMultiMedia ? `
+                  <button type="button" class="skylo-gallery-arrow prev" id="galleryPrev" aria-label="Previous image">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                  </button>
+                  <button type="button" class="skylo-gallery-arrow next" id="galleryNext" aria-label="Next image">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                  </button>
+                  <div class="skylo-gallery-counter" id="galleryCounter" aria-live="polite">1 / ${mediaItems.length}</div>
+                ` : ''}
+              ` : `
+                <span style="font-size:110px" aria-hidden="true">${SkyloStore.esc(product.emoji || '🛍️')}</span>
+              `}
             </div>
-            ${imgs.length > 1 ? `
-              <div class="skylo-pdp-thumbs" id="pdpThumbs">
-                ${imgs.map((url, i) => `
-                  <button type="button" class="skylo-pdp-thumb ${i === 0 ? 'active' : ''}" data-img="${SkyloStore.esc(url)}" aria-label="View image ${i + 1}">
-                    <img src="${SkyloStore.esc(url)}" alt="">
-                  </button>`).join('')}
-              </div>` : ''}
+
+            ${hasMultiMedia ? `
+              <div class="skylo-thumbs-bar">
+                <button type="button" class="skylo-thumb-nav" id="thumbPrev" aria-label="Scroll thumbnails left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <div class="skylo-pdp-thumbs" id="pdpThumbs" role="tablist" aria-label="Product media thumbnails">
+                  ${mediaItems.map((item, i) => `
+                    <button type="button" class="skylo-pdp-thumb ${i === 0 ? 'active' : ''}" data-idx="${i}" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" aria-label="${item.type === 'video' ? `Play video ${i + 1}` : `View image ${i + 1}`}">
+                      ${item.type === 'video'
+                        ? `<video src="${SkyloStore.esc(item.url)}" muted preload="metadata" tabindex="-1" aria-hidden="true"></video><span class="skylo-thumb-play">${playSvg}</span>`
+                        : `<img src="${SkyloStore.esc(item.url)}" alt="" loading="lazy" decoding="async">`}
+                    </button>`).join('')}
+                </div>
+                <button type="button" class="skylo-thumb-nav" id="thumbNext" aria-label="Scroll thumbnails right">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+            ` : ''}
           </div>
 
           <div class="skylo-pdp-info">
@@ -104,7 +187,7 @@
             <h1 class="skylo-pdp-title">${SkyloStore.esc(product.title)}</h1>
 
             <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:16px">
-              <span class="skylo-pdp-price" id="pdpPriceDisplay">${SkyloStore.money(product.selling_price)}</span>
+              <span class="skylo-pdp-price" id="pdpPriceDisplay">${SkyloStore.money((selectedVariant && selectedVariant.selling_price) || product.selling_price)}</span>
               ${hasCompare ? `<span class="skylo-compare" style="font-size:16px">${SkyloStore.money(product.compare_at_price)}</span>` : ''}
             </div>
 
@@ -114,10 +197,28 @@
 
             ${variants.length > 0 ? `
               <div style="margin-bottom:18px">
-                <div style="font-size:13px;font-weight:700;color:var(--skylo-text)">Variant: <span id="selectedVarLabel" style="color:var(--skylo-primary)">${SkyloStore.esc(selectedVariant.name)}</span></div>
-                <div class="skylo-option-pills" id="varPills">
-                  ${variants.slice(0, 16).map((v, i) => `
-                    <button type="button" class="skylo-opt-pill ${i === 0 ? 'active' : ''}" data-var-idx="${i}">${SkyloStore.esc(v.name)}</button>`).join('')}
+                <div style="font-size:13px;font-weight:700;color:var(--skylo-text)">Variant: <span id="selectedVarLabel" style="color:var(--skylo-primary)">${SkyloStore.esc(selectedVariant ? shortVariantName(selectedVariant.name) : '')}</span></div>
+                <div class="skylo-var-swatches" id="varPills" role="radiogroup" aria-label="Product variants">
+                  ${variants.map((v, i) => {
+                    const isSelected = selectedVariant && v === selectedVariant;
+                    const disabled = v.in_stock === false;
+                    const hasImg = Boolean(v.image_url && isHttpUrl(v.image_url));
+                    const label = shortVariantName(v.name);
+                    return `
+                      <button
+                        type="button"
+                        class="skylo-var-swatch ${isSelected ? 'active' : ''} ${hasImg ? '' : 'no-img'}"
+                        data-var-idx="${i}"
+                        data-cj-vid="${SkyloStore.esc(v.cj_vid || '')}"
+                        title="${SkyloStore.esc(v.name || label)}${disabled ? ' (Out of stock)' : ''}"
+                        aria-checked="${isSelected ? 'true' : 'false'}"
+                        role="radio"
+                        ${disabled ? 'disabled aria-disabled="true"' : ''}
+                      >
+                        ${hasImg ? `<img src="${SkyloStore.esc(v.image_url)}" alt="${SkyloStore.esc(label)}" loading="lazy" decoding="async">` : ''}
+                        <span class="swatch-label">${SkyloStore.esc(label)}</span>
+                      </button>`;
+                  }).join('')}
                 </div>
               </div>` : ''}
 
@@ -150,7 +251,7 @@
             </div>
 
             <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--skylo-border);display:grid;gap:8px;font-size:13.5px;color:var(--skylo-text)">
-              <div><strong>SKU:</strong> ${SkyloStore.esc(product.sku || '—')}</div>
+              <div><strong>SKU:</strong> <span id="pdpSkuDisplay">${SkyloStore.esc((selectedVariant && selectedVariant.cj_sku) || product.sku || '—')}</span></div>
               <div>🚚 Free standard shipping on orders over $50 · <a href="/shipping-policy" style="color:var(--skylo-primary)">Shipping Policy</a></div>
               <div>🔄 30-day returns on unworn items · <a href="/return-policy" style="color:var(--skylo-primary)">Return Policy</a></div>
             </div>
@@ -158,34 +259,118 @@
         </div>
       `;
 
-      // Thumbnails
-      document.querySelectorAll('#pdpThumbs .skylo-pdp-thumb').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('#pdpThumbs .skylo-pdp-thumb').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          selectedImg = btn.dataset.img;
-          document.getElementById('pdpMainImg').innerHTML = `<img src="${SkyloStore.esc(selectedImg)}" alt="${SkyloStore.esc(product.title)}">`;
-        });
-      });
+      // ── Carousel Controller ──────────────────────────────────────────────
+      const galleryEl = document.getElementById('pdpGallery');
+      const stageEl = document.getElementById('galleryStage');
+      const trackEl = document.getElementById('galleryTrack');
+      const counterEl = document.getElementById('galleryCounter');
+      const thumbsEl = document.getElementById('pdpThumbs');
 
-      // Variant selector
-      document.querySelectorAll('#varPills .skylo-opt-pill').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('#varPills .skylo-opt-pill').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          selectedVariant = variants[parseInt(btn.dataset.varIdx, 10)];
-          document.getElementById('selectedVarLabel').textContent = selectedVariant.name;
-          if (selectedVariant.image_url) {
-            selectedImg = selectedVariant.image_url;
-            document.getElementById('pdpMainImg').innerHTML = `<img src="${SkyloStore.esc(selectedImg)}" alt="${SkyloStore.esc(product.title)}">`;
+      function pauseAllVideos(exceptIdx = -1) {
+        if (!trackEl) return;
+        trackEl.querySelectorAll('.skylo-gallery-slide').forEach(slide => {
+          const idx = parseInt(slide.dataset.slideIdx, 10);
+          if (idx !== exceptIdx) {
+            const vid = slide.querySelector('video');
+            if (vid && !vid.paused) vid.pause();
           }
-          const activePrice = selectedVariant.selling_price || product.selling_price;
+        });
+      }
+
+      function goToSlide(targetIdx) {
+        if (mediaItems.length === 0 || !trackEl) return;
+        const len = mediaItems.length;
+        currentIdx = ((targetIdx % len) + len) % len;
+        pauseAllVideos(currentIdx);
+        trackEl.style.transform = `translate3d(-${currentIdx * 100}%, 0, 0)`;
+        if (counterEl) counterEl.textContent = `${currentIdx + 1} / ${len}`;
+
+        if (thumbsEl) {
+          thumbsEl.querySelectorAll('.skylo-pdp-thumb').forEach(btn => {
+            const active = parseInt(btn.dataset.idx, 10) === currentIdx;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-selected', active ? 'true' : 'false');
+            if (active) {
+              btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+            }
+          });
+        }
+      }
+
+      // Prev / Next Arrows
+      document.getElementById('galleryPrev')?.addEventListener('click', () => goToSlide(currentIdx - 1));
+      document.getElementById('galleryNext')?.addEventListener('click', () => goToSlide(currentIdx + 1));
+
+      // Thumbnail Clicks & Rail Arrows
+      thumbsEl?.querySelectorAll('.skylo-pdp-thumb').forEach(btn => {
+        btn.addEventListener('click', () => goToSlide(parseInt(btn.dataset.idx, 10)));
+      });
+      document.getElementById('thumbPrev')?.addEventListener('click', () => {
+        thumbsEl?.scrollBy({ left: -240, behavior: 'smooth' });
+      });
+      document.getElementById('thumbNext')?.addEventListener('click', () => {
+        thumbsEl?.scrollBy({ left: 240, behavior: 'smooth' });
+      });
+
+      // Keyboard Arrow Navigation
+      galleryEl?.addEventListener('keydown', (e) => {
+        if (!hasMultiMedia) return;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); goToSlide(currentIdx - 1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); goToSlide(currentIdx + 1); }
+      });
+
+      // Mobile / Touch Swipe Navigation
+      if (stageEl && hasMultiMedia) {
+        let startX = 0, startY = 0, tracking = false;
+        stageEl.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          tracking = true;
+        }, { passive: true });
+        stageEl.addEventListener('touchend', (e) => {
+          if (!tracking) return;
+          tracking = false;
+          const endX = e.changedTouches[0].clientX;
+          const endY = e.changedTouches[0].clientY;
+          const dx = endX - startX;
+          const dy = endY - startY;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            goToSlide(dx < 0 ? currentIdx + 1 : currentIdx - 1);
+          }
+        }, { passive: true });
+      }
+
+      // Variant Selector (preserves exact cj_vid mapping)
+      document.querySelectorAll('#varPills .skylo-var-swatch').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          const v = variants[parseInt(btn.dataset.varIdx, 10)];
+          if (!v || v.in_stock === false) return;
+          document.querySelectorAll('#varPills .skylo-var-swatch').forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-checked', 'false');
+          });
+          btn.classList.add('active');
+          btn.setAttribute('aria-checked', 'true');
+          selectedVariant = v;
+
+          document.getElementById('selectedVarLabel').textContent = shortVariantName(v.name);
+          const skuEl = document.getElementById('pdpSkuDisplay');
+          if (skuEl) skuEl.textContent = v.cj_sku || product.sku || '—';
+
+          if (v.image_url && mediaIndexByUrl.has(String(v.image_url).trim())) {
+            goToSlide(mediaIndexByUrl.get(String(v.image_url).trim()));
+          }
+
+          const activePrice = v.selling_price || product.selling_price;
           document.getElementById('pdpPriceDisplay').textContent = SkyloStore.money(activePrice);
-          document.getElementById('stickyPrice').textContent = SkyloStore.money(activePrice);
+          const stickyPrice = document.getElementById('stickyPrice');
+          if (stickyPrice) stickyPrice.textContent = SkyloStore.money(activePrice);
         });
       });
 
-      // Size selector
+      // Size Selector
       document.querySelectorAll('#sizePills .skylo-opt-pill').forEach(btn => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('#sizePills .skylo-opt-pill').forEach(b => b.classList.remove('active'));
@@ -215,7 +400,7 @@
           title: product.title,
           price: activePrice,
           qty,
-          img: selectedImg || product.emoji || '🛍️',
+          img: (selectedVariant && selectedVariant.image_url) || selectedImgUrl() || product.emoji || '🛍️',
           slug: product.slug,
         });
         if (redirectCheckout) window.location.href = '/checkout';
@@ -228,7 +413,7 @@
       if (window.innerWidth <= 768 && product.in_stock !== false) {
         const sticky = document.getElementById('pdpStickyBar');
         sticky.style.display = 'flex';
-        document.getElementById('stickyPrice').textContent = SkyloStore.money(product.selling_price);
+        document.getElementById('stickyPrice').textContent = SkyloStore.money((selectedVariant && selectedVariant.selling_price) || product.selling_price);
         document.getElementById('stickyAddBtn').addEventListener('click', () => doAdd(false));
       }
 
