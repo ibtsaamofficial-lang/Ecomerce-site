@@ -12,13 +12,28 @@
   const searchInput = document.getElementById('mediaSearchInput');
   const countEl = document.getElementById('mediaCount');
   let assets = [];
+  let isLoadingMedia = false;
 
   function render() {
     const q = searchInput.value.trim().toLowerCase();
     const list = assets.filter(a => !q || (a.filename + ' ' + (a.alt_text || '')).toLowerCase().includes(q));
     countEl.textContent = `${list.length} image${list.length === 1 ? '' : 's'}`;
+    if (!assets.length) {
+      grid.innerHTML = `
+        <div style="grid-column:1/-1;text-align:center;padding:44px 20px;color:#647789">
+          <div style="font-size:34px;margin-bottom:8px">🖼️</div>
+          <div style="font-size:15px;font-weight:700;color:#123b5d;margin-bottom:6px">Media Library is empty</div>
+          <p style="font-size:13.5px;margin-bottom:16px">No images uploaded yet. Upload JPG, PNG, or WebP photos to reuse across categories, banners, and pages.</p>
+          <label class="btn btn-primary btn-sm" style="cursor:pointer;margin:0">
+            ⬆️ Upload Images
+            <input type="file" id="emptyMediaUploadInput" accept="image/jpeg,image/jpg,image/png,image/webp" multiple style="display:none">
+          </label>
+        </div>`;
+      grid.querySelector('#emptyMediaUploadInput')?.addEventListener('change', (e) => handleFiles(e.target.files, e.target));
+      return;
+    }
     if (!list.length) {
-      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:44px 20px;color:#647789">No images uploaded yet. Click <strong>Upload Images</strong> to add JPG, PNG, or WebP files.</div>`;
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:38px 20px;color:#647789">No images match "<strong>${SkyloCMS.esc(searchInput.value.trim())}</strong>".</div>`;
       return;
     }
     grid.innerHTML = list.map(a => `
@@ -65,19 +80,8 @@
     });
   }
 
-  async function loadMedia() {
-    grid.innerHTML = `<div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div><span>Loading media library…</span></div>`;
-    const { data, error } = await db.from('media_assets').select('*').order('created_at', { ascending: false }).limit(200);
-    if (error) {
-      grid.innerHTML = `<div style="grid-column:1/-1;padding:24px;color:#991b1b;background:#fef2f2;border-radius:10px;font-size:13.5px"><strong>Setup required:</strong> ${SkyloCMS.esc(error.message)}<br>Run <code>supabase/cms_categories_migration.sql</code> in Supabase SQL Editor.</div>`;
-      return;
-    }
-    assets = data || [];
-    render();
-  }
-
-  document.getElementById('mediaUploadInput').addEventListener('change', async (e) => {
-    const files = Array.from(e.target.files || []);
+  async function handleFiles(fileList, inputEl) {
+    const files = Array.from(fileList || []);
     if (!files.length) return;
     let ok = 0;
     for (const file of files) {
@@ -90,9 +94,37 @@
       }
     }
     if (ok) SkyloCMS.toast(`Uploaded ${ok} image${ok === 1 ? '' : 's'}!`, 'success');
-    e.target.value = '';
+    if (inputEl) inputEl.value = '';
     render();
-  });
+  }
+
+  async function loadMedia() {
+    if (isLoadingMedia) return;
+    isLoadingMedia = true;
+    const refreshBtn = document.getElementById('refreshMediaBtn');
+    if (refreshBtn) refreshBtn.disabled = true;
+    grid.innerHTML = `<div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div><span>Loading media library…</span></div>`;
+
+    try {
+      const { data, error } = await SkyloCMS.withTimeout(
+        db.from('media_assets').select('*').order('created_at', { ascending: false }).limit(200),
+        12000,
+        'Loading media library'
+      );
+      if (error) throw error;
+      assets = Array.isArray(data) ? data : [];
+      render();
+    } catch (err) {
+      countEl.textContent = 'Error';
+      grid.innerHTML = SkyloCMS.renderErrorBox(err, 'media_assets', 'retryMediaBtn');
+      grid.querySelector('#retryMediaBtn')?.addEventListener('click', loadMedia);
+    } finally {
+      isLoadingMedia = false;
+      if (refreshBtn) refreshBtn.disabled = false;
+    }
+  }
+
+  document.getElementById('mediaUploadInput').addEventListener('change', (e) => handleFiles(e.target.files, e.target));
 
   searchInput.addEventListener('input', render);
   document.getElementById('refreshMediaBtn').addEventListener('click', loadMedia);

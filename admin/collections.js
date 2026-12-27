@@ -20,12 +20,19 @@
   let featuredRows = [];
 
   async function loadHomeCategories() {
-    const { data, error } = await db.from('categories').select('*').order('sort_order', { ascending: true });
-    if (error) {
-      homeCatsWrap.innerHTML = `<div style="padding:16px;color:#991b1b;background:#fef2f2;border-radius:8px;font-size:13px">${SkyloCMS.esc(error.message)} — run <code>supabase/cms_categories_migration.sql</code> first.</div>`;
+    try {
+      const { data, error } = await SkyloCMS.withTimeout(
+        db.from('categories').select('*').order('sort_order', { ascending: true }),
+        12000,
+        'Loading categories'
+      );
+      if (error) throw error;
+      categories = Array.isArray(data) ? data : [];
+    } catch (err) {
+      homeCatsWrap.innerHTML = SkyloCMS.renderErrorBox(err, 'categories', 'retryHomeCatsBtn');
+      homeCatsWrap.querySelector('#retryHomeCatsBtn')?.addEventListener('click', loadHomeCategories);
       return;
     }
-    categories = data || [];
     if (!categories.length) {
       homeCatsWrap.innerHTML = `<div style="color:#647789;font-size:13.5px">No categories found.</div>`;
       return;
@@ -164,17 +171,23 @@
   }
 
   async function loadProductsAndFeatured() {
-    const [pRes, fRes] = await Promise.all([
-      db.from('products').select('id,title,sku,selling_price,images,thumbnail_url,status').order('created_at', { ascending: false }),
-      db.from('featured_products').select('*').order('sort_order', { ascending: true }),
-    ]);
-    allProducts = pRes.data || [];
-    if (fRes.error) {
-      assignedList.innerHTML = `<div style="padding:14px;color:#991b1b;background:#fef2f2;border-radius:8px;font-size:13px">${SkyloCMS.esc(fRes.error.message)} — run <code>supabase/cms_categories_migration.sql</code> first.</div>`;
-      return;
+    try {
+      const [pRes, fRes] = await SkyloCMS.withTimeout(
+        Promise.all([
+          db.from('products').select('id,title,sku,selling_price,images,thumbnail_url,status').order('created_at', { ascending: false }),
+          db.from('featured_products').select('*').order('sort_order', { ascending: true }),
+        ]),
+        12000,
+        'Loading featured products'
+      );
+      allProducts = pRes.data || [];
+      if (fRes.error) throw fRes.error;
+      featuredRows = Array.isArray(fRes.data) ? fRes.data : [];
+      renderFeatured();
+    } catch (err) {
+      assignedList.innerHTML = SkyloCMS.renderErrorBox(err, 'featured_products', 'retryFeaturedBtn');
+      assignedList.querySelector('#retryFeaturedBtn')?.addEventListener('click', loadProductsAndFeatured);
     }
-    featuredRows = fRes.data || [];
-    renderFeatured();
   }
 
   collectionSelect.addEventListener('change', renderFeatured);

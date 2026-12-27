@@ -1,16 +1,19 @@
 /**
  * Skylo Admin — Shared CMS Helper
- * Provides:
- *  - Admin auth gate + sidebar wiring
- *  - Escape / slug / toast utilities
- *  - Secure image upload to Supabase Storage (`site-media`) with optional client-side resize optimization
- *  - Reusable Media Library Picker modal (so admins can upload once & reuse anywhere)
+ * Correctly wired to admin/auth.js exports:
+ *   - window.requireAdmin()
+ *   - window._db
+ *   - window.adminLogout()
+ *   - window.adminToast()
+ *
+ * Includes timeout guards, clear error classification, and reusable Media Picker.
  */
 (function (global) {
   'use strict';
 
   const DEFAULT_BUCKET = 'site-media';
-  const MAX_DIM = 1800; // keep quality crisp while avoiding huge multi-MB uploads
+  const MAX_DIM = 1800;
+  const REQUEST_TIMEOUT_MS = 12000;
 
   function esc(str) {
     return String(str ?? '')
@@ -24,6 +27,10 @@
   }
 
   function toast(msg, type = 'info') {
+    if (typeof window.adminToast === 'function') {
+      window.adminToast(esc(msg), type);
+      return;
+    }
     let wrap = document.getElementById('toastContainer');
     if (!wrap) {
       wrap = document.createElement('div');
@@ -46,24 +53,100 @@
     return (n / (1024 * 1024)).toFixed(2) + ' MB';
   }
 
+  function getClient() {
+    if (!window._db) {
+      throw new Error('Supabase client is not initialized. Please check admin/auth.js.');
+    }
+    return window._db;
+  }
+
   async function requireAdmin() {
-    const session = await window.SkyloAdmin.requireAuth();
+    if (typeof window.requireAdmin !== 'function') {
+      console.error('[SkyloCMS] window.requireAdmin is missing — verify auth.js is loaded before cms-common.js.');
+      return null;
+    }
+    const session = await window.requireAdmin();
     if (!session) return null;
-    window.SkyloAdmin.setupSidebar();
+
+    // Ensure logout buttons added dynamically are wired
     document.querySelectorAll('.do-logout').forEach(btn => {
-      btn.addEventListener('click', () => window.SkyloAdmin.signOut());
+      if (!btn.dataset.logoutBound && typeof window.adminLogout === 'function') {
+        btn.dataset.logoutBound = '1';
+        btn.addEventListener('click', window.adminLogout);
+      }
     });
-    const mobBtn = document.getElementById('mobMenuBtn');
-    const sidebar = document.getElementById('adminSidebar');
-    mobBtn?.addEventListener('click', () => sidebar?.classList.toggle('open'));
     return session;
   }
 
-  function getClient() {
-    return window.SkyloAdmin.getClient();
+  function withTimeout(promise, ms = REQUEST_TIMEOUT_MS, label = 'Request') {
+    let timer;
+    const timeoutPromise = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        const err = new Error(`${label} timed out after ${Math.round(ms / 1000)} seconds. Please check your connection and retry.`);
+        err.code = 'TIMEOUT';
+        reject(err);
+      }, ms);
+    });
+    return Promise.race([Promise.resolve(promise), timeoutPromise]).finally(() => clearTimeout(timer));
   }
 
-  // Read image dimensions & optionally compress large photos to WebP/JPEG
+  function classifyError(err, resourceLabel = 'data') {
+    const msg = String(err?.message || err || 'Unknown error');
+    const code = String(err?.code || '');
+    if (code === 'TIMEOUT') {
+      return {
+        kind: 'timeout',
+        title: 'Request Timed Out',
+        detail: msg,
+      };
+    }
+    if (code === 'PGRST205' || code === '42P01' || /could not find the table|relation .* does not exist/i.test(msg)) {
+      return {
+        kind: 'missing_table',
+        title: `Database Table Missing (${resourceLabel})`,
+        detail: `${msg}. Run supabase/cms_categories_migration.sql once in your Supabase SQL Editor, then click Retry.`,
+      };
+    }
+    if (/bucket not found|no such bucket/i.test(msg)) {
+      return {
+        kind: 'missing_bucket',
+        title: 'Storage Bucket Not Found',
+        detail: `${msg}. Ensure the "${DEFAULT_BUCKET}" bucket exists in Supabase Storage (created by supabase/cms_categories_migration.sql).`,
+      };
+    }
+    if (code === '42501' || /permission denied|row-level security|not authorized|jwt expired|invalid jwt/i.test(msg)) {
+      return {
+        kind: 'permission',
+        title: 'Permission Denied',
+        detail: `${msg}. Confirm your account is listed in public.admin_users and try signing in again.`,
+      };
+    }
+    if (/failed to fetch|networkerror|load failed/i.test(msg)) {
+      return {
+        kind: 'network',
+        title: 'Network Error',
+        detail: 'Unable to reach Supabase right now. Check your internet connection and click Retry.',
+      };
+    }
+    return {
+      kind: 'error',
+      title: `Failed to Load ${resourceLabel}`,
+      detail: msg,
+    };
+  }
+
+  function renderErrorBox(err, resourceLabel, retryBtnId) {
+    const info = classifyError(err, resourceLabel);
+    console.error(`[SkyloCMS] ${info.title}:`, err);
+    return `
+      <div style="grid-column:1/-1;margin:12px 0;padding:20px;border-radius:12px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13.5px;line-height:1.55">
+        <div style="font-size:15px;font-weight:800;margin-bottom:6px">⚠️ ${esc(info.title)}</div>
+        <div style="margin-bottom:14px">${esc(info.detail)}</div>
+        <button type="button" class="btn btn-danger btn-sm" id="${esc(retryBtnId)}">🔄 Retry</button>
+      </div>`;
+  }
+
+  // Read image dimensions & optionally compress large photos to WebP
   function optimizeImage(file) {
     return new Promise((resolve, reject) => {
       if (!file || !/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) {
@@ -82,7 +165,7 @@
           const origH = img.naturalHeight;
           const needsResize = origW > MAX_DIM || origH > MAX_DIM || file.size > 1.8 * 1024 * 1024;
           if (!needsResize && file.size <= 5 * 1024 * 1024) {
-            resolve({ blob: file, width: origW, height: origH, ext: file.name.split('.').pop().toLowerCase(), mime: file.type });
+            resolve({ blob: file, width: origW, height: origH, ext: (file.name.split('.').pop() || 'jpg').toLowerCase(), mime: file.type });
             return;
           }
           const scale = Math.min(1, MAX_DIM / Math.max(origW, origH));
@@ -93,7 +176,7 @@
           canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          const outMime = file.type === 'image/png' ? 'image/webp' : 'image/webp';
+          const outMime = 'image/webp';
           canvas.toBlob((blob) => {
             if (!blob) {
               resolve({ blob: file, width: origW, height: origH, ext: 'jpg', mime: file.type });
@@ -116,33 +199,42 @@
     const safeName = slugify(file.name.replace(/\.[^.]+$/, '')) || 'image';
     const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}.${opt.ext}`;
 
-    const { error: upErr } = await db.storage.from(DEFAULT_BUCKET).upload(path, opt.blob, {
-      contentType: opt.mime,
-      cacheControl: '31536000',
-      upsert: false,
-    });
+    const { error: upErr } = await withTimeout(
+      db.storage.from(DEFAULT_BUCKET).upload(path, opt.blob, {
+        contentType: opt.mime,
+        cacheControl: '31536000',
+        upsert: false,
+      }),
+      25000,
+      'Image upload'
+    );
     if (upErr) {
-      throw new Error(upErr.message || 'Upload failed. Make sure supabase/cms_categories_migration.sql has been run.');
+      const info = classifyError(upErr, 'Storage Upload');
+      throw new Error(info.detail);
     }
 
     const { data: pub } = db.storage.from(DEFAULT_BUCKET).getPublicUrl(path);
     const url = pub?.publicUrl || '';
 
-    const { data: meta, error: metaErr } = await db.from('media_assets').insert({
-      bucket: DEFAULT_BUCKET,
-      path,
-      url,
-      filename: file.name,
-      alt_text: String(altText || '').trim(),
-      mime_type: opt.mime,
-      size_bytes: opt.blob.size,
-      width: opt.width,
-      height: opt.height,
-    }).select().single();
+    const { data: meta, error: metaErr } = await withTimeout(
+      db.from('media_assets').insert({
+        bucket: DEFAULT_BUCKET,
+        path,
+        url,
+        filename: file.name,
+        alt_text: String(altText || '').trim(),
+        mime_type: opt.mime,
+        size_bytes: opt.blob.size,
+        width: opt.width,
+        height: opt.height,
+      }).select().single(),
+      REQUEST_TIMEOUT_MS,
+      'Saving media metadata'
+    );
 
     if (metaErr) {
-      // Non-fatal warning — file is already in storage
-      return { id: null, url, path, filename: file.name, alt_text: altText, size_bytes: opt.blob.size, width: opt.width, height: opt.height };
+      console.warn('[SkyloCMS] Storage upload succeeded, metadata insert failed:', metaErr);
+      return { id: null, url, path, bucket: DEFAULT_BUCKET, filename: file.name, alt_text: altText, size_bytes: opt.blob.size, width: opt.width, height: opt.height };
     }
     return meta;
   }
@@ -207,14 +299,24 @@
       });
     }
 
-    try {
-      const { data, error } = await getClient().from('media_assets').select('*').order('created_at', { ascending: false }).limit(120);
-      if (error) throw error;
-      assets = data || [];
-      renderGrid();
-    } catch (err) {
-      grid.innerHTML = `<div style="grid-column:1/-1;padding:18px;color:#991b1b;background:#fef2f2;border-radius:8px;font-size:13px">${esc(err.message || 'Could not load media_assets table. Run supabase/cms_categories_migration.sql first.')}</div>`;
+    async function loadPicker() {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:#647789">Loading media…</div>`;
+      try {
+        const { data, error } = await withTimeout(
+          getClient().from('media_assets').select('*').order('created_at', { ascending: false }).limit(120),
+          REQUEST_TIMEOUT_MS,
+          'Media Library'
+        );
+        if (error) throw error;
+        assets = Array.isArray(data) ? data : [];
+        renderGrid();
+      } catch (err) {
+        grid.innerHTML = renderErrorBox(err, 'media_assets', 'mpPickerRetryBtn');
+        grid.querySelector('#mpPickerRetryBtn')?.addEventListener('click', loadPicker);
+      }
     }
+
+    loadPicker();
 
     searchInput.addEventListener('input', renderGrid);
     overlay.querySelector('#mpPickerFile').addEventListener('change', async (e) => {
@@ -267,6 +369,9 @@
     fmtBytes,
     requireAdmin,
     getClient,
+    withTimeout,
+    classifyError,
+    renderErrorBox,
     uploadMediaFile,
     openMediaPicker,
     renderCmsSidebarNav,

@@ -62,15 +62,22 @@
 
   async function loadCategories() {
     wrap.innerHTML = `<div class="loading-state"><div class="spinner"></div><span>Loading categories…</span></div>`;
-    const { data, error } = await db.from('categories').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true });
-    if (error) {
-      wrap.innerHTML = `<div style="padding:24px;color:#991b1b;background:#fef2f2;margin:16px;border-radius:10px;font-size:13.5px"><strong>Setup required:</strong> ${SkyloCMS.esc(error.message)}<br>Run <code>supabase/cms_categories_migration.sql</code> in Supabase SQL Editor.</div>`;
-      return;
-    }
-    categories = data || [];
-    totalEl.textContent = categories.length;
-    if (!categories.length) {
-      wrap.innerHTML = `<div style="padding:40px;text-align:center;color:#647789">No categories yet. Click <strong>+ Add Category</strong> to create one.</div>`;
+    try {
+      const { data, error } = await SkyloCMS.withTimeout(
+        db.from('categories').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
+        12000,
+        'Loading categories'
+      );
+      if (error) throw error;
+      categories = Array.isArray(data) ? data : [];
+      totalEl.textContent = categories.length;
+      if (!categories.length) {
+        wrap.innerHTML = `<div style="padding:40px;text-align:center;color:#647789">No categories yet. Click <strong>+ Add Category</strong> to create one.</div>`;
+        return;
+      }
+    } catch (err) {
+      wrap.innerHTML = `<div style="padding:0 16px 16px">${SkyloCMS.renderErrorBox(err, 'categories', 'retryCatsBtn')}</div>`;
+      wrap.querySelector('#retryCatsBtn')?.addEventListener('click', loadCategories);
       return;
     }
     wrap.innerHTML = `

@@ -29,6 +29,7 @@
 
   let sections = [];
   let previewMode = 'desktop';
+  let isLoadingSections = false;
 
   const f = (id) => document.getElementById(id);
 
@@ -130,19 +131,39 @@
   }
 
   async function loadSections() {
+    if (isLoadingSections) return;
+    isLoadingSections = true;
+    const refreshBtn = f('refreshSectionsBtn');
+    if (refreshBtn) refreshBtn.disabled = true;
     openLivePageBtn.href = pagePath(pageSelect.value);
-    wrap.innerHTML = `<div class="loading-state"><div class="spinner"></div><span>Loading sections…</span></div>`;
-    const { data, error } = await db.from('page_sections').select('*').eq('page_key', pageSelect.value).order('sort_order', { ascending: true }).order('created_at', { ascending: true });
-    if (error) {
-      wrap.innerHTML = `<div style="padding:20px;color:#991b1b;background:#fef2f2;border-radius:10px;font-size:13.5px"><strong>Setup required:</strong> ${SkyloCMS.esc(error.message)}<br>Run <code>supabase/cms_categories_migration.sql</code> in Supabase SQL Editor.</div>`;
-      return;
-    }
-    sections = data || [];
-    if (!sections.length) {
-      wrap.innerHTML = `<div style="text-align:center;padding:38px 20px;color:#647789">No custom sections on this page yet. Click <strong>+ Add Section</strong> to add banners, product grids, or promotional images.</div>`;
-      return;
-    }
-    wrap.innerHTML = sections.map((s, idx) => `
+    wrap.innerHTML = `<div class="loading-state"><div class="spinner"></div><span>Loading page sections…</span></div>`;
+
+    try {
+      const { data, error } = await SkyloCMS.withTimeout(
+        db.from('page_sections')
+          .select('*')
+          .eq('page_key', pageSelect.value)
+          .order('sort_order', { ascending: true })
+          .order('created_at', { ascending: true }),
+        12000,
+        'Loading page sections'
+      );
+      if (error) throw error;
+
+      sections = Array.isArray(data) ? data : [];
+      if (!sections.length) {
+        wrap.innerHTML = `
+          <div style="text-align:center;padding:42px 20px;color:#647789">
+            <div style="font-size:34px;margin-bottom:8px">🧩</div>
+            <div style="font-size:15px;font-weight:700;color:#123b5d;margin-bottom:6px">No sections added yet</div>
+            <p style="font-size:13.5px;margin-bottom:16px">No sections added yet. Click Add Section to create your first section.</p>
+            <button type="button" class="btn btn-primary btn-sm" id="emptyAddSectionBtn">+ Add Section</button>
+          </div>`;
+        wrap.querySelector('#emptyAddSectionBtn')?.addEventListener('click', () => openModal(null));
+        return;
+      }
+
+      wrap.innerHTML = sections.map((s, idx) => `
       <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid #dce7ef;border-radius:12px;background:#fff;margin-bottom:10px;flex-wrap:wrap">
         <div style="display:flex;gap:4px">
           <button type="button" class="btn btn-ghost btn-sm" data-move="up" data-id="${s.id}" ${idx === 0 ? 'disabled' : ''}>↑</button>
@@ -161,33 +182,40 @@
         </div>
       </div>`).join('');
 
-    wrap.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openModal(sections.find(x => x.id === b.dataset.edit))));
-    wrap.querySelectorAll('[data-pub]').forEach(b => b.addEventListener('click', async () => {
-      const s = sections.find(x => x.id === b.dataset.pub);
-      const next = s.status === 'published' ? 'draft' : 'published';
-      const { error } = await db.from('page_sections').update({ status: next }).eq('id', s.id);
-      if (error) { SkyloCMS.toast(error.message, 'error'); return; }
-      SkyloCMS.toast(next === 'published' ? 'Published!' : 'Moved to draft.', 'success');
-      loadSections();
-    }));
-    wrap.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
-      if (!confirm('Delete this section permanently?')) return;
-      const { error } = await db.from('page_sections').delete().eq('id', b.dataset.del);
-      if (error) { SkyloCMS.toast(error.message, 'error'); return; }
-      SkyloCMS.toast('Section deleted.', 'success');
-      loadSections();
-    }));
-    wrap.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', async () => {
-      const idx = sections.findIndex(x => x.id === b.dataset.id);
-      const swap = b.dataset.move === 'up' ? idx - 1 : idx + 1;
-      if (idx < 0 || swap < 0 || swap >= sections.length) return;
-      const a = sections[idx], c = sections[swap];
-      await Promise.all([
-        db.from('page_sections').update({ sort_order: c.sort_order ?? swap }).eq('id', a.id),
-        db.from('page_sections').update({ sort_order: a.sort_order ?? idx }).eq('id', c.id),
-      ]);
-      loadSections();
-    }));
+      wrap.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openModal(sections.find(x => x.id === b.dataset.edit))));
+      wrap.querySelectorAll('[data-pub]').forEach(b => b.addEventListener('click', async () => {
+        const s = sections.find(x => x.id === b.dataset.pub);
+        const next = s.status === 'published' ? 'draft' : 'published';
+        const { error } = await db.from('page_sections').update({ status: next }).eq('id', s.id);
+        if (error) { SkyloCMS.toast(error.message, 'error'); return; }
+        SkyloCMS.toast(next === 'published' ? 'Published!' : 'Moved to draft.', 'success');
+        loadSections();
+      }));
+      wrap.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
+        if (!confirm('Delete this section permanently?')) return;
+        const { error } = await db.from('page_sections').delete().eq('id', b.dataset.del);
+        if (error) { SkyloCMS.toast(error.message, 'error'); return; }
+        SkyloCMS.toast('Section deleted.', 'success');
+        loadSections();
+      }));
+      wrap.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', async () => {
+        const idx = sections.findIndex(x => x.id === b.dataset.id);
+        const swap = b.dataset.move === 'up' ? idx - 1 : idx + 1;
+        if (idx < 0 || swap < 0 || swap >= sections.length) return;
+        const a = sections[idx], c = sections[swap];
+        await Promise.all([
+          db.from('page_sections').update({ sort_order: c.sort_order ?? swap }).eq('id', a.id),
+          db.from('page_sections').update({ sort_order: a.sort_order ?? idx }).eq('id', c.id),
+        ]);
+        loadSections();
+      }));
+    } catch (err) {
+      wrap.innerHTML = SkyloCMS.renderErrorBox(err, 'page_sections', 'retrySectionsBtn');
+      wrap.querySelector('#retrySectionsBtn')?.addEventListener('click', loadSections);
+    } finally {
+      isLoadingSections = false;
+      if (refreshBtn) refreshBtn.disabled = false;
+    }
   }
 
   // Image upload & library picker handlers
