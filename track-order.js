@@ -13,24 +13,6 @@
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false }
   });
 
-  // ── Subtle Cloud Parallax on Scroll ────────────────────────────────────
-  const layerBack  = document.getElementById('layerBack');
-  const layerMid   = document.getElementById('layerMid');
-  const layerFront = document.getElementById('layerFront');
-  let targetY = 0, currentY = 0;
-
-  window.addEventListener('scroll', () => {
-    targetY = window.pageYOffset || document.documentElement.scrollTop || 0;
-  }, { passive: true });
-
-  (function animateClouds() {
-    currentY += (targetY - currentY) * 0.08;
-    if (layerBack)  layerBack.style.transform  = `translate3d(${(currentY * 0.04).toFixed(2)}px, ${(currentY * -0.12).toFixed(2)}px, 0)`;
-    if (layerMid)   layerMid.style.transform   = `translate3d(${(currentY * -0.08).toFixed(2)}px, ${(currentY * -0.26).toFixed(2)}px, 0)`;
-    if (layerFront) layerFront.style.transform = `translate3d(${(currentY * 0.12).toFixed(2)}px, ${(currentY * -0.42).toFixed(2)}px, 0)`;
-    requestAnimationFrame(animateClouds);
-  })();
-
   // ── DOM Elements ───────────────────────────────────────────────────────
   const form           = document.getElementById('trackOrderForm');
   const orderIdInput   = document.getElementById('trackOrderId');
@@ -246,22 +228,22 @@
           }).join('')}
         </div>
         ${(carrier || trackNum) ? `
-          <div style="margin-top:20px;padding:14px 18px;border-radius:14px;background:#f0f9ff;border:1.5px solid #bae6fd;display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center">
+          <div class="tracking-carrier-card">
             <div>
-              <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px">Shipping Carrier</div>
-              <div style="font-size:15px;font-weight:800;color:#0369a1;margin-top:2px">${esc(carrier || 'Carrier Assigned')}</div>
+              <div class="tracking-carrier-label">Shipping Carrier</div>
+              <div class="tracking-carrier-value">${esc(carrier || 'Carrier Assigned')}</div>
             </div>
             <div>
-              <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px">Tracking Number</div>
-              <div style="font-family:monospace;font-size:15px;font-weight:800;color:#0f172a;margin-top:2px">${esc(trackNum || 'Pending')}</div>
+              <div class="tracking-carrier-label">Tracking Number</div>
+              <div class="tracking-number-value">${esc(trackNum || 'Pending')}</div>
             </div>
           </div>` : ''}
         ${events.length > 0 ? `
-          <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
-            <div style="font-size:11.5px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:.6px">Live Tracking Updates</div>
+          <div class="tracking-events-wrap">
+            <div class="tracking-events-title">Live Tracking Updates</div>
             ${events.slice(0, 10).map(ev => `
-              <div style="font-size:13px;padding:10px 14px;border-radius:12px;background:#ffffff;border:1px solid #e2e8f0;color:#334155">
-                <strong style="color:#0369a1">${esc(ev.trackingDate || ev.time || '')}</strong>
+              <div class="tracking-event-row">
+                <strong>${esc(ev.trackingDate || ev.time || '')}</strong>
                 ${ev.trackingDate || ev.time ? ' — ' : ''}${esc(ev.trackingContent || ev.info || ev.desc || '')}
               </div>`).join('')}
           </div>` : ''}`;
@@ -342,31 +324,6 @@
     refreshBtn.addEventListener('click', function () {
       if (lastQuery) {
         handleTrack(lastQuery.orderId, lastQuery.phone);
-      }
-    });
-  }
-
-  // ── Mobile Navigation Drawer Toggle ────────────────────────────────────
-  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-  const mobileNavDrawer = document.getElementById('mobileNavDrawer');
-  if (mobileMenuBtn && mobileNavDrawer) {
-    mobileMenuBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = mobileNavDrawer.classList.toggle('open');
-      mobileMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    });
-    mobileNavDrawer.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        mobileNavDrawer.classList.remove('open');
-        mobileMenuBtn.setAttribute('aria-expanded', 'false');
-      });
-    });
-    document.addEventListener('click', (e) => {
-      if (mobileNavDrawer.classList.contains('open') &&
-          !mobileNavDrawer.contains(e.target) &&
-          !mobileMenuBtn.contains(e.target)) {
-        mobileNavDrawer.classList.remove('open');
-        mobileMenuBtn.setAttribute('aria-expanded', 'false');
       }
     });
   }

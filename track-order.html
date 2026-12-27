@@ -2,282 +2,145 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Track Your Order — Skylo</title>
+  <meta name="description" content="Track your Skylo order in real time using your Order ID and phone number.">
   <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="canonical" href="https://skylo.live/track-order">
+  <link rel="icon" type="image/png" href="/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/skylo-theme.css">
   <link rel="stylesheet" href="/track-order.css">
-  <link rel="stylesheet" href="/search.css">
 </head>
 <body>
+  <div id="skyloHeader"></div>
 
-  <!-- Sky-Blue Gradient & Parallax Cloud Atmosphere Background -->
-  <div class="sky-fixed-bg" id="skyBg">
-    <div class="sky-sun-glow"></div>
-    <div class="sky-horizon-glow"></div>
-    <div class="clouds-wrapper" id="cloudsWrapper">
-      <div class="cloud-layer layer-back" id="layerBack">
-        <div class="cloud-cluster c-back-1">
-          <div class="puff p1"></div><div class="puff p2"></div><div class="puff p3"></div><div class="puff p4"></div><div class="puff p5"></div>
-        </div>
-        <div class="cloud-cluster c-back-2">
-          <div class="puff p1"></div><div class="puff p2"></div><div class="puff p3"></div><div class="puff p4"></div><div class="puff p5"></div>
-        </div>
+  <main>
+    <section class="skylo-page-head">
+      <div class="container">
+        <div class="skylo-breadcrumb"><a href="/">Home</a> / <span>Track Order</span></div>
+        <h1>Track Your Order</h1>
+        <p>Enter your Order ID and the phone number used at checkout to view your live delivery status.</p>
       </div>
-      <div class="cloud-layer layer-mid" id="layerMid">
-        <div class="cloud-cluster c-mid-1">
-          <div class="puff p1"></div><div class="puff p2"></div><div class="puff p3"></div><div class="puff p4"></div><div class="puff p5"></div><div class="puff p6"></div>
-        </div>
-        <div class="cloud-cluster c-mid-2">
-          <div class="puff p1"></div><div class="puff p2"></div><div class="puff p3"></div><div class="puff p4"></div><div class="puff p5"></div>
-        </div>
-      </div>
-      <div class="cloud-layer layer-front" id="layerFront">
-        <div class="cloud-cluster c-front-1">
-          <div class="puff p1"></div><div class="puff p2"></div><div class="puff p3"></div><div class="puff p4"></div><div class="puff p5"></div>
-        </div>
-      </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- Announcement Bar -->
-  <div class="announcement-bar">
-    <div class="announcement-content">
-      <span>SPRING SALE: <strong>20% OFF</strong> with code <strong>SPRING20</strong> • Free Shipping over $50</span>
-      <span class="announcement-divider">•</span>
-      <a href="tel:+9203367657232" class="care-top-link">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-        <span>Customer Care: <strong>+92 03367657232</strong></span>
-      </a>
-    </div>
-  </div>
+    <section class="skylo-section track-section">
+      <div class="container">
+        <div class="track-container">
 
-  <!-- Main Navigation Header -->
-  <header class="site-header" id="siteHeader">
-    <div class="header-container">
-      <a href="index.html" class="brand-logo">
-        <img src="logo.png" alt="Skylo Logo" class="brand-logo-img">
-        <span class="logo-text">Skylo</span>
-      </a>
+          <!-- Lookup Form Card -->
+          <div class="skylo-surface track-search-card">
+            <div class="track-eyebrow">Live Order Tracking</div>
+            <h2 class="track-card-title">Find Your Order</h2>
+            <p class="track-card-subtitle">
+              Both your Order ID and checkout phone number are required to protect your order details.
+            </p>
 
-      <nav class="nav-links">
-        <a href="/" class="nav-link">New Arrivals</a>
-        <a href="/#categories" class="nav-link">Categories</a>
-        <a href="/shop" class="nav-link">Shop All</a>
-        <a href="/track-order.html" class="nav-link active">Track Order</a>
-        <a href="/customer-care" class="nav-link">Customer Care</a>
-        <a href="/about" class="nav-link">About Us</a>
-      </nav>
+            <form id="trackOrderForm" class="track-form" novalidate>
+              <div class="skylo-form-row">
+                <div class="skylo-field">
+                  <label for="trackOrderId">Order ID *</label>
+                  <input
+                    type="text"
+                    id="trackOrderId"
+                    placeholder="e.g. A1B2C3D4 or full Order ID"
+                    required
+                    autocomplete="off"
+                  >
+                </div>
+                <div class="skylo-field">
+                  <label for="trackPhone">Phone Number *</label>
+                  <input
+                    type="tel"
+                    id="trackPhone"
+                    placeholder="e.g. +92 300 1234567"
+                    required
+                    autocomplete="tel"
+                  >
+                </div>
+              </div>
 
-      <div class="header-actions">
-        <div class="search-box">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="text" placeholder="Search products..." id="searchInput" aria-label="Search products">
-        </div>
-        <a href="/" class="track-back-store-btn">
-          <span>← Back to Store</span>
-        </a>
-        <a href="/customer-care" class="header-care-pill" title="Customer Care">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          <span>Support</span>
-        </a>
-        <button class="mobile-menu-toggle" id="mobileMenuBtn" aria-label="Open navigation menu" aria-expanded="false">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-        </button>
-      </div>
-    </div>
+              <div class="track-error-box" id="trackErrorBox" role="alert" style="display:none;"></div>
 
-    <div class="mobile-nav-drawer" id="mobileNavDrawer">
-      <a href="/" class="mobile-nav-link">New Arrivals</a>
-      <a href="/#categories" class="mobile-nav-link">Categories</a>
-      <a href="/shop" class="mobile-nav-link">Shop All</a>
-      <a href="/track-order.html" class="mobile-nav-link active">Track Order</a>
-      <a href="/customer-care" class="mobile-nav-link">Customer Care</a>
-      <a href="/about" class="mobile-nav-link">About Us</a>
-      <a href="tel:+9203367657232" class="mobile-nav-phone">📞 Call Support: +92 03367657232</a>
-    </div>
-  </header>
+              <button type="submit" class="btn-skylo btn-skylo-primary track-submit-btn" id="trackSubmitBtn">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <span id="trackBtnText">Track Order</span>
+              </button>
+            </form>
 
-  <!-- Main Tracking Section -->
-  <main class="track-main">
-    <div class="track-container">
-
-      <!-- Search Card -->
-      <section class="track-search-card">
-        <div class="track-badge">LIVE ORDER TRACKING</div>
-        <h1 class="track-title">Track Your <span class="gradient-text">Skylo Order</span></h1>
-        <p class="track-subtitle">
-          Enter your Order ID and the phone number used at checkout to check your real-time delivery status.
-        </p>
-
-        <form id="trackOrderForm" class="track-form" novalidate>
-          <div class="track-input-grid">
-            <div class="track-field">
-              <label for="trackOrderId">Order ID <span class="req">*</span></label>
-              <input
-                type="text"
-                id="trackOrderId"
-                placeholder="e.g. A1B2C3D4 or full Order ID"
-                required
-                autocomplete="off"
-              >
-            </div>
-            <div class="track-field">
-              <label for="trackPhone">Phone Number <span class="req">*</span></label>
-              <input
-                type="tel"
-                id="trackPhone"
-                placeholder="e.g. +92 300 1234567"
-                required
-                autocomplete="tel"
-              >
+            <div class="track-help-note">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Your order details are private and only visible with a matching Order ID and phone number.</span>
             </div>
           </div>
 
-          <div class="track-error-box" id="trackErrorBox" role="alert" style="display:none;"></div>
-
-          <button type="submit" class="track-submit-btn" id="trackSubmitBtn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <span id="trackBtnText">Track Order</span>
-          </button>
-        </form>
-
-        <div class="track-help-note">
-          <span>🔒 Your order details are protected and only visible with a matching Order ID and phone number.</span>
-        </div>
-      </section>
-
-      <!-- Loading State -->
-      <section class="track-loading-card" id="trackLoadingCard" style="display:none;">
-        <div class="track-spinner"></div>
-        <p>Looking up your order…</p>
-      </section>
-
-      <!-- Order Results Card -->
-      <section class="track-result-card" id="trackResultCard" style="display:none;">
-        <!-- Header Bar -->
-        <div class="result-header">
-          <div>
-            <div class="result-order-label">ORDER ID</div>
-            <div class="result-order-id" id="resOrderId">—</div>
+          <!-- Loading State -->
+          <div class="skylo-surface track-loading-card" id="trackLoadingCard" style="display:none;" aria-live="polite">
+            <div class="track-spinner"></div>
+            <p>Looking up your order…</p>
           </div>
-          <div id="resStatusBadge"></div>
-        </div>
 
-        <!-- Visual Progress Tracker (or Cancelled Banner) -->
-        <div class="progress-section" id="progressSection">
-          <!-- Populated dynamically by track-order.js -->
-        </div>
+          <!-- Order Results Card -->
+          <section class="track-result-card" id="trackResultCard" style="display:none;" aria-live="polite">
+            <!-- Header Bar -->
+            <div class="result-header">
+              <div>
+                <div class="result-order-label">Order ID</div>
+                <div class="result-order-id" id="resOrderId">—</div>
+              </div>
+              <div id="resStatusBadge"></div>
+            </div>
 
-        <!-- Summary Meta Grid -->
-        <div class="result-meta-grid">
-          <div class="meta-item">
-            <span class="meta-label">Customer Name</span>
-            <span class="meta-value" id="resCustomerName">—</span>
-          </div>
-          <div class="meta-item">
-            <span class="meta-label">Order Date</span>
-            <span class="meta-value" id="resOrderDate">—</span>
-          </div>
-          <div class="meta-item">
-            <span class="meta-label">Payment Method</span>
-            <span class="meta-value" id="resPaymentMethod">Cash on Delivery</span>
-          </div>
-          <div class="meta-item">
-            <span class="meta-label">Total Amount</span>
-            <span class="meta-value meta-total" id="resTotalAmount">—</span>
-          </div>
-        </div>
+            <!-- Visual Progress Tracker (or Cancelled Banner) -->
+            <div class="progress-section" id="progressSection"></div>
 
-        <!-- Products Ordered -->
-        <div class="result-products-section">
-          <h3 class="result-section-title">Products Ordered</h3>
-          <div class="result-items-list" id="resItemsList">
-            <!-- Populated dynamically -->
-          </div>
-        </div>
+            <!-- Summary Meta Grid -->
+            <div class="result-meta-grid">
+              <div class="meta-item">
+                <span class="meta-label">Customer Name</span>
+                <span class="meta-value" id="resCustomerName">—</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Order Date</span>
+                <span class="meta-value" id="resOrderDate">—</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Payment Method</span>
+                <span class="meta-value" id="resPaymentMethod">Cash on Delivery</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Total Amount</span>
+                <span class="meta-value meta-total" id="resTotalAmount">—</span>
+              </div>
+            </div>
 
-        <!-- Support Footer -->
-        <div class="result-support-bar">
-          <span>Need help with this order? Call Skylo Customer Care at <a href="tel:+9203367657232"><strong>+92 03367657232</strong></a></span>
-          <button type="button" class="track-refresh-btn" id="trackRefreshBtn">🔄 Refresh Status</button>
-        </div>
-      </section>
+            <!-- Products Ordered -->
+            <div class="result-products-section">
+              <h3 class="result-section-title">Products Ordered</h3>
+              <div class="result-items-list" id="resItemsList"></div>
+            </div>
 
-    </div>
+            <!-- Support Footer -->
+            <div class="result-support-bar">
+              <span>Need help with this order? Call <a href="tel:+9203367657232"><strong>+92 03367657232</strong></a> or email <a href="mailto:skylosupport@gmail.com"><strong>skylosupport@gmail.com</strong></a></span>
+              <button type="button" class="btn-skylo btn-skylo-secondary track-refresh-btn" id="trackRefreshBtn">Refresh Status</button>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="footer-container">
-      <div class="footer-brand">
-        <div class="brand-logo">
-          <img src="logo.png" alt="Skylo Logo" class="brand-logo-img">
-          <span class="logo-text">Skylo</span>
-        </div>
-        <p class="footer-desc">
-          Quality everyday apparel, footwear, and accessories designed with modern minimalist aesthetics and ethical craftsmanship.
-        </p>
-        <div class="footer-socials">
-          <a href="#" class="social-icon" title="Instagram">IG</a>
-          <a href="#" class="social-icon" title="Facebook">FB</a>
-          <a href="#" class="social-icon" title="Twitter / X">X</a>
-          <a href="#" class="social-icon" title="Pinterest">PIN</a>
-        </div>
-      </div>
-
-      <div class="footer-nav-col">
-        <h4>Shop Categories</h4>
-        <a href="/category/men">Men's Clothing</a>
-        <a href="/category/women">Women's Clothing</a>
-        <a href="/category/footwear">Footwear & Shoes</a>
-        <a href="/category/accessories">Bags & Accessories</a>
-        <a href="/shop">All Products</a>
-      </div>
-
-      <div class="footer-nav-col">
-        <h4>Customer Care</h4>
-        <a href="tel:+9203367657232" class="footer-phone-highlight">
-          <strong>Phone: +92 03367657232</strong>
-        </a>
-        <a href="mailto:skylosupport@gmail.com">Email: skylosupport@gmail.com</a>
-        <a href="/customer-care">Contact Support Center</a>
-        <a href="/track-order.html">Track Your Order</a>
-        <a href="/shop">Shipping & Returns Policy</a>
-        <a href="/shop">Size Guide</a>
-      </div>
-
-      <div class="footer-nav-col">
-        <h4>Company</h4>
-        <a href="/about">About Skylo</a>
-        <a href="/about">Sustainability</a>
-        <a href="/contact">Careers</a>
-        <a href="/contact">Press & Media</a>
-        <a href="/about">Privacy Policy</a>
-        <a href="/about">Terms of Service</a>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <p>&copy; 2026 Skylo E-Commerce Inc. All rights reserved. Customer Care Hotline: +92 03367657232.</p>
-      <div class="payment-methods">
-        <span class="pay-pill">Visa</span>
-        <span class="pay-pill">Mastercard</span>
-        <span class="pay-pill">American Express</span>
-        <span class="pay-pill">Apple Pay</span>
-        <span class="pay-pill">PayPal</span>
-        <a href="/admin/index.html" class="admin-access-pill" title="Owner Admin Login">🔒 Admin Panel</a>
-      </div>
-    </div>
-  </footer>
+  <div id="skyloFooter"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="/search-engine.js"></script>
+  <script src="/assets/skylo-store.js"></script>
   <script src="/track-order.js"></script>
-  <script src="/search-ui.js"></script>
+  <script>
+    SkyloStore.renderShell('/track-order');
+  </script>
 </body>
 </html>
