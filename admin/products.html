@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Products &amp; CJ Import — Skylo Admin</title>
+  <title>Products Management — Skylo Admin</title>
   <link rel="icon" href="../logo.png">
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
 <div class="admin-layout">
 
-  <!-- ── Sidebar ───────────────────────────────────────────────────────── -->
   <aside class="sidebar" id="adminSidebar">
     <a href="dashboard.html" class="sidebar-brand">
       <img src="../logo.png" alt="Skylo">
@@ -39,39 +38,160 @@
     </div>
   </aside>
 
-  <!-- ── Main ──────────────────────────────────────────────────────────── -->
   <div class="main-content">
     <header class="top-header">
       <div style="display:flex;align-items:center;gap:12px">
         <button class="mob-menu-btn" id="mobMenuBtn">☰</button>
         <div>
-          <div class="page-title">Products &amp; CJdropshipping Import</div>
-          <div class="page-subtitle" id="productsSubtitle">Search CJdropshipping products, set Skylo selling price &amp; publish</div>
+          <div class="page-title">Products Management</div>
+          <div class="page-subtitle">Manage catalog, add your own products with photos, or import from CJdropshipping</div>
         </div>
       </div>
       <div class="header-right">
-        <button class="hdr-btn" id="cjPingBtn" type="button">🔌 Test CJ Connection</button>
+        <button class="hdr-btn" id="cjPingBtn" type="button">🔌 Test CJ</button>
+        <button class="btn btn-info btn-sm" id="headerAddManualBtn" type="button">+ Add New Product</button>
         <button class="btn btn-primary btn-sm" id="headerImportCjBtn" type="button">📦 Import from CJ</button>
-        <a href="../index.html" class="hdr-btn" target="_blank">🏪 View Store</a>
+        <a href="/" class="hdr-btn" target="_blank">🏪 Store</a>
       </div>
     </header>
 
     <div class="content-area">
-
       <!-- Tabs -->
       <div class="cj-tabs">
-        <button type="button" class="cj-tab active" data-tab="import">📦 Import from CJ</button>
-        <button type="button" class="cj-tab" data-tab="catalog">🗂️ Imported Catalog <span class="cj-tab-count" id="catalogCount">0</span></button>
+        <button type="button" class="cj-tab active" data-tab="catalog">🗂️ All Products <span class="cj-tab-count" id="catalogCount">0</span></button>
+        <button type="button" class="cj-tab" data-tab="manual">➕ Add New Product</button>
+        <button type="button" class="cj-tab" data-tab="import">📦 Import from CJ</button>
       </div>
 
-      <!-- ══ TAB 1: Search & Import from CJ ══════════════════════════════ -->
-      <section id="tabImport">
+      <!-- ══ TAB 1: All Products Catalog ═════════════════════════════════ -->
+      <section id="tabCatalog">
+        <div class="panel">
+          <div class="filter-bar">
+            <div class="search-wrap" style="min-width:200px">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="catSearchInput" placeholder="Search title, SKU, or CJ ID…">
+            </div>
+            <select id="catFilterCategory" class="sort-select" aria-label="Filter by category">
+              <option value="all">All Categories</option>
+              <option value="men">Men's Collection</option>
+              <option value="women">Women's Collection</option>
+              <option value="footwear">Footwear</option>
+              <option value="accessories">Accessories</option>
+            </select>
+            <select id="catFilterSource" class="sort-select" aria-label="Filter by source">
+              <option value="all">All Sources</option>
+              <option value="manual">Manual</option>
+              <option value="cjdropshipping">CJdropshipping</option>
+            </select>
+            <select id="catFilterStatus" class="sort-select" aria-label="Filter by status">
+              <option value="all">All Status</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+            </select>
+            <button type="button" class="hdr-btn" id="refreshCatalogBtn">🔄 Refresh</button>
+          </div>
+          <div id="catalogTableWrap">
+            <div class="loading-state"><div class="spinner"></div><span>Loading products…</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ TAB 2: Add New Product (Manual + Photo Upload) ══════════════ -->
+      <section id="tabManual" style="display:none;">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Create Manual Product (Upload Your Own Photos)</div>
+          </div>
+          <form id="manualProductForm" style="padding:24px" novalidate>
+            <div class="detail-grid" style="margin-bottom:16px">
+              <div class="login-field" style="margin:0">
+                <label for="mpTitle">Product Name *</label>
+                <input type="text" id="mpTitle" required placeholder="e.g. Heavyweight Cotton Oversized Tee">
+              </div>
+              <div class="login-field" style="margin:0">
+                <label for="mpCategory">Skylo Category *</label>
+                <select id="mpCategory" class="sort-select" style="width:100%;padding:12px" required>
+                  <option value="">-- Select category --</option>
+                  <option value="men">Men's Collection</option>
+                  <option value="women">Women's Collection</option>
+                  <option value="footwear">Footwear</option>
+                  <option value="accessories">Accessories</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="detail-grid" style="margin-bottom:16px">
+              <div class="login-field" style="margin:0">
+                <label for="mpPrice">Selling Price (USD) *</label>
+                <input type="number" id="mpPrice" step="0.01" min="0.01" required placeholder="e.g. 39.99">
+              </div>
+              <div class="login-field" style="margin:0">
+                <label for="mpCompare">Compare-at Price (optional)</label>
+                <input type="number" id="mpCompare" step="0.01" min="0" placeholder="e.g. 49.99">
+              </div>
+              <div class="login-field" style="margin:0">
+                <label for="mpSku">SKU (optional)</label>
+                <input type="text" id="mpSku" placeholder="e.g. SKY-M-101">
+              </div>
+              <div class="login-field" style="margin:0">
+                <label for="mpStock">Stock Quantity</label>
+                <input type="number" id="mpStock" min="0" value="10">
+              </div>
+            </div>
+
+            <div class="detail-grid" style="margin-bottom:16px">
+              <div class="login-field" style="margin:0">
+                <label for="mpSizes">Sizes (comma-separated, optional)</label>
+                <input type="text" id="mpSizes" placeholder="e.g. S, M, L, XL">
+              </div>
+              <div class="login-field" style="margin:0">
+                <label for="mpColors">Colours (comma-separated, optional)</label>
+                <input type="text" id="mpColors" placeholder="e.g. Navy, White, Sky Blue">
+              </div>
+            </div>
+
+            <div class="login-field" style="margin-bottom:16px">
+              <label for="mpDesc">Product Description *</label>
+              <textarea id="mpDesc" rows="4" required placeholder="Describe materials, fit, and care details…" style="width:100%;padding:12px;border:1.5px solid #dce7ef;border-radius:12px;font-family:inherit;font-size:14px"></textarea>
+            </div>
+
+            <!-- Multiple Photo Upload (Supabase Storage: product-images) -->
+            <div class="login-field" style="margin-bottom:16px">
+              <label>Product Photos (JPG, PNG, WebP · max 5 MB each)</label>
+              <input type="file" id="mpImageInput" accept="image/jpeg,image/png,image/webp" multiple style="padding:10px;border:1.5px dashed #164e73;background:#eaf4fa;cursor:pointer">
+              <div id="mpImagePreviews" class="imp-imgs" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));margin-top:12px"></div>
+              <p style="font-size:12px;color:#647789;margin-top:6px">Click any photo to set it as the main image, use arrows to reorder, or × to remove.</p>
+            </div>
+
+            <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-bottom:20px">
+              <label style="display:inline-flex;align-items:center;gap:8px;font-weight:600;cursor:pointer">
+                <input type="checkbox" id="mpFeatured" style="width:16px;height:16px"> Featured Product
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:8px;font-weight:600">
+                Status:
+                <select id="mpStatus" class="sort-select">
+                  <option value="draft">Draft</option>
+                  <option value="published">Published</option>
+                </select>
+              </label>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button type="submit" class="btn btn-primary" id="mpSaveBtn">💾 Save Product</button>
+              <button type="reset" class="btn btn-ghost" id="mpResetBtn">Clear Form</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ══ TAB 3: Import from CJdropshipping (Wizard) ══════════════════ -->
+      <section id="tabImport" style="display:none;">
         <div class="panel">
           <div class="filter-bar">
             <form id="cjSearchForm" class="cj-search-form">
               <div class="search-wrap" style="flex:1">
                 <span class="search-icon">🔍</span>
-                <input type="text" id="cjKeywordInput" placeholder="Search CJdropshipping (e.g. hoodie, sneakers, backpack)…" required>
+                <input type="text" id="cjKeywordInput" placeholder="Step 1: Search CJdropshipping products (e.g. hoodie, sneakers, backpack)…" required>
               </div>
               <button type="submit" class="btn btn-primary" id="cjSearchBtn">Search CJ</button>
             </form>
@@ -83,8 +203,8 @@
           <div id="cjResultsGridWrap">
             <div class="empty-state">
               <span class="empty-icon">🔎</span>
-              <p class="empty-title">Search CJdropshipping Products</p>
-              <p class="empty-sub">Enter a keyword above to fetch real products from CJ's official API via your secure Supabase Edge Function.<br>No API keys or tokens are ever exposed in the browser.</p>
+              <p class="empty-title">Step 1: Search CJdropshipping Products</p>
+              <p class="empty-sub">Enter a keyword above. On the next step, you will choose the Skylo category, customize title/price/images (or upload your own photos), and confirm before importing.</p>
             </div>
           </div>
 
@@ -96,42 +216,21 @@
         </div>
       </section>
 
-      <!-- ══ TAB 2: Imported Skylo Catalog ═══════════════════════════════ -->
-      <section id="tabCatalog" style="display:none;">
-        <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">Imported Products (Supabase <code>products</code> table)</div>
-            <button type="button" class="panel-action" id="refreshCatalogBtn">🔄 Refresh</button>
-          </div>
-          <div id="catalogTableWrap">
-            <div class="loading-state"><div class="spinner"></div><span>Loading imported products…</span></div>
-          </div>
-        </div>
-      </section>
-
     </div>
   </div>
 </div>
 
-<!-- ══ Review & Import Modal ═════════════════════════════════════════════ -->
+<!-- ══ Multi-Step CJ Import Wizard Modal ═════════════════════════════════ -->
 <div class="modal-overlay" id="importModalOverlay">
-  <div class="modal" style="max-width:760px">
+  <div class="modal" style="max-width:780px">
     <div class="modal-header">
       <div>
-        <div class="modal-title">Review &amp; Import Product <span id="impPidBadge"></span></div>
+        <div class="modal-title" id="impModalTitle">Import from CJ — Wizard <span id="impPidBadge"></span></div>
       </div>
       <button class="modal-close" id="importCloseBtn">&times;</button>
     </div>
-
-    <div class="modal-body" id="importModalBody">
-      <div class="loading-state"><div class="spinner"></div><span>Fetching full product details &amp; variants from CJ…</span></div>
-    </div>
-
-    <div class="modal-actions" id="importModalActions" style="display:none;">
-      <button type="button" class="btn btn-ghost" id="impCancelBtn">Cancel</button>
-      <button type="button" class="btn btn-info" id="impSaveDraftBtn">💾 Import as Draft</button>
-      <button type="button" class="btn btn-primary" id="impPublishBtn">🚀 Import &amp; Publish</button>
-    </div>
+    <div class="modal-body" id="importModalBody"></div>
+    <div class="modal-actions" id="importModalActions" style="display:none;"></div>
   </div>
 </div>
 

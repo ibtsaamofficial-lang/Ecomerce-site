@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Product Details — Skylo</title>
+  <meta name="description" content="Explore product details, pricing, sizes, and availability at Skylo.">
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/skylo-theme.css">
+</head>
+<body>
+  <div id="skyloHeader"></div>
+
+  <main style="padding-bottom:76px">
+    <section class="skylo-page-head" style="padding:18px 0">
+      <div class="container">
+        <div class="skylo-breadcrumb" id="pdpBreadcrumb"><a href="/">Home</a> / <a href="/shop">Shop</a> / <span>Product</span></div>
+      </div>
+    </section>
+
+    <section class="skylo-section" style="padding-top:28px">
+      <div class="container" id="pdpMount">
+        <div class="skylo-surface" style="text-align:center;padding:60px 20px;color:var(--skylo-muted)">Loading product…</div>
+      </div>
+    </section>
+
+    <section class="skylo-section skylo-section-alt" id="relatedSection" style="display:none">
+      <div class="container">
+        <div class="skylo-section-head">
+          <h2>Related Products</h2>
+          <a href="/shop" class="skylo-link-more">View All →</a>
+        </div>
+        <div class="skylo-grid" id="relatedGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="skylo-pdp-sticky-mobile" id="pdpStickyBar" style="display:none">
+    <div>
+      <div style="font-size:11px;color:var(--skylo-muted);font-weight:600">Price</div>
+      <div id="stickyPrice" style="font-size:17px;font-weight:800;color:var(--skylo-navy)">$0.00</div>
+    </div>
+    <button type="button" class="btn-skylo btn-skylo-primary" id="stickyAddBtn">Add to Cart</button>
+  </div>
+
+  <div id="skyloFooter"></div>
+
+  <script src="/assets/skylo-store.js"></script>
+  <script>
+    (async function () {
+      SkyloStore.renderShell('/shop');
+      const m = window.location.pathname.match(/^\/product\/([^/]+)/);
+      const slug = m ? decodeURIComponent(m[1]).toLowerCase() : '';
+      const catalog = await SkyloStore.loadCatalog();
+      const product = catalog.find(p => String(p.slug).toLowerCase() === slug);
+      const mount = document.getElementById('pdpMount');
+
+      if (!product) {
+        mount.innerHTML = `
+          <div class="skylo-surface" style="text-align:center;padding:60px 20px">
+            <h1 style="color:var(--skylo-navy);margin-bottom:10px">Product Not Found</h1>
+            <p style="color:var(--skylo-muted);margin-bottom:22px">This product may have been removed or is currently unavailable.</p>
+            <a href="/shop" class="btn-skylo btn-skylo-primary">Browse All Products</a>
+          </div>`;
+        return;
+      }
+
+      document.title = `${product.title} — Skylo`;
+      document.getElementById('pdpBreadcrumb').innerHTML =
+        `<a href="/">Home</a> / <a href="/category/${SkyloStore.esc(product.category_key)}">${SkyloStore.esc(SkyloStore.categoryLabel(product.category_key))}</a> / <span>${SkyloStore.esc(product.title)}</span>`;
+
+      const imgs = Array.isArray(product.images) && product.images.length > 0 ? product.images : [];
+      const variants = Array.isArray(product.variants) ? product.variants : [];
+      const sizes = Array.isArray(product.sizes) ? product.sizes : [];
+      const hasCompare = product.compare_at_price && parseFloat(product.compare_at_price) > parseFloat(product.selling_price);
+
+      let selectedImg = imgs[0] || '';
+      let selectedVariant = variants[0] || null;
+      let selectedSize = sizes[0] || null;
+      let qty = 1;
+
+      mount.innerHTML = `
+        <div class="skylo-pdp-layout">
+          <div>
+            <div class="skylo-pdp-main-img" id="pdpMainImg">
+              ${selectedImg
+                ? `<img src="${SkyloStore.esc(selectedImg)}" alt="${SkyloStore.esc(product.title)}">`
+                : `<span style="font-size:110px" aria-hidden="true">${SkyloStore.esc(product.emoji || '🛍️')}</span>`}
+            </div>
+            ${imgs.length > 1 ? `
+              <div class="skylo-pdp-thumbs" id="pdpThumbs">
+                ${imgs.map((url, i) => `
+                  <button type="button" class="skylo-pdp-thumb ${i === 0 ? 'active' : ''}" data-img="${SkyloStore.esc(url)}" aria-label="View image ${i + 1}">
+                    <img src="${SkyloStore.esc(url)}" alt="">
+                  </button>`).join('')}
+              </div>` : ''}
+          </div>
+
+          <div class="skylo-pdp-info">
+            <span class="skylo-card-cat">${SkyloStore.esc(SkyloStore.categoryLabel(product.category_key))}</span>
+            <h1 class="skylo-pdp-title">${SkyloStore.esc(product.title)}</h1>
+
+            <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:16px">
+              <span class="skylo-pdp-price" id="pdpPriceDisplay">${SkyloStore.money(product.selling_price)}</span>
+              ${hasCompare ? `<span class="skylo-compare" style="font-size:16px">${SkyloStore.money(product.compare_at_price)}</span>` : ''}
+            </div>
+
+            <div style="font-size:13.5px;font-weight:700;color:${product.in_stock !== false ? 'var(--skylo-success)' : 'var(--skylo-danger)'};margin-bottom:18px">
+              ${product.in_stock !== false ? '● In Stock — Ready to Order' : '● Out of Stock'}
+            </div>
+
+            ${variants.length > 0 ? `
+              <div style="margin-bottom:18px">
+                <div style="font-size:13px;font-weight:700;color:var(--skylo-text)">Variant: <span id="selectedVarLabel" style="color:var(--skylo-primary)">${SkyloStore.esc(selectedVariant.name)}</span></div>
+                <div class="skylo-option-pills" id="varPills">
+                  ${variants.slice(0, 16).map((v, i) => `
+                    <button type="button" class="skylo-opt-pill ${i === 0 ? 'active' : ''}" data-var-idx="${i}">${SkyloStore.esc(v.name)}</button>`).join('')}
+                </div>
+              </div>` : ''}
+
+            ${sizes.length > 0 ? `
+              <div style="margin-bottom:18px">
+                <div style="font-size:13px;font-weight:700;color:var(--skylo-text)">Size: <span id="selectedSizeLabel" style="color:var(--skylo-primary)">${SkyloStore.esc(selectedSize)}</span></div>
+                <div class="skylo-option-pills" id="sizePills">
+                  ${sizes.map((s, i) => `
+                    <button type="button" class="skylo-opt-pill ${i === 0 ? 'active' : ''}" data-size="${SkyloStore.esc(s)}">${SkyloStore.esc(s)}</button>`).join('')}
+                </div>
+              </div>` : ''}
+
+            <div style="margin-bottom:18px">
+              <div style="font-size:13px;font-weight:700;margin-bottom:6px">Quantity</div>
+              <div class="skylo-qty-row">
+                <button type="button" id="qtyMinus" aria-label="Decrease quantity">−</button>
+                <span id="qtyVal">1</span>
+                <button type="button" id="qtyPlus" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+
+            <div class="skylo-pdp-actions">
+              <button type="button" class="btn-skylo btn-skylo-primary" id="pdpAddBtn" ${product.in_stock === false ? 'disabled' : ''}>Add to Cart</button>
+              <button type="button" class="btn-skylo btn-skylo-navy" id="pdpBuyBtn" ${product.in_stock === false ? 'disabled' : ''}>Buy Now</button>
+            </div>
+
+            <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--skylo-border)">
+              <h2 style="font-size:15px;font-weight:800;color:var(--skylo-navy);margin-bottom:8px">Description</h2>
+              <p style="font-size:14.5px;color:var(--skylo-muted);line-height:1.7">${SkyloStore.esc(product.description || 'Quality everyday essential curated by Skylo.')}</p>
+            </div>
+
+            <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--skylo-border);display:grid;gap:8px;font-size:13.5px;color:var(--skylo-text)">
+              <div><strong>SKU:</strong> ${SkyloStore.esc(product.sku || '—')}</div>
+              <div>🚚 Free standard shipping on orders over $50 · <a href="/shipping-policy" style="color:var(--skylo-primary)">Shipping Policy</a></div>
+              <div>🔄 30-day returns on unworn items · <a href="/return-policy" style="color:var(--skylo-primary)">Return Policy</a></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Thumbnails
+      document.querySelectorAll('#pdpThumbs .skylo-pdp-thumb').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#pdpThumbs .skylo-pdp-thumb').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedImg = btn.dataset.img;
+          document.getElementById('pdpMainImg').innerHTML = `<img src="${SkyloStore.esc(selectedImg)}" alt="${SkyloStore.esc(product.title)}">`;
+        });
+      });
+
+      // Variant selector
+      document.querySelectorAll('#varPills .skylo-opt-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#varPills .skylo-opt-pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedVariant = variants[parseInt(btn.dataset.varIdx, 10)];
+          document.getElementById('selectedVarLabel').textContent = selectedVariant.name;
+          if (selectedVariant.image_url) {
+            selectedImg = selectedVariant.image_url;
+            document.getElementById('pdpMainImg').innerHTML = `<img src="${SkyloStore.esc(selectedImg)}" alt="${SkyloStore.esc(product.title)}">`;
+          }
+          const activePrice = selectedVariant.selling_price || product.selling_price;
+          document.getElementById('pdpPriceDisplay').textContent = SkyloStore.money(activePrice);
+          document.getElementById('stickyPrice').textContent = SkyloStore.money(activePrice);
+        });
+      });
+
+      // Size selector
+      document.querySelectorAll('#sizePills .skylo-opt-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#sizePills .skylo-opt-pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedSize = btn.dataset.size;
+          document.getElementById('selectedSizeLabel').textContent = selectedSize;
+        });
+      });
+
+      // Quantity
+      document.getElementById('qtyMinus').addEventListener('click', () => {
+        if (qty > 1) { qty--; document.getElementById('qtyVal').textContent = qty; }
+      });
+      document.getElementById('qtyPlus').addEventListener('click', () => {
+        qty++; document.getElementById('qtyVal').textContent = qty;
+      });
+
+      function doAdd(redirectCheckout) {
+        const activePrice = (selectedVariant && selectedVariant.selling_price) || product.selling_price;
+        SkyloStore.addToCart({
+          id: product.id,
+          product_db_id: product.product_db_id || null,
+          cj_pid: product.cj_pid || null,
+          cj_vid: selectedVariant?.cj_vid || null,
+          variant_name: selectedVariant?.name || null,
+          size: selectedSize || null,
+          title: product.title,
+          price: activePrice,
+          qty,
+          img: selectedImg || product.emoji || '🛍️',
+          slug: product.slug,
+        });
+        if (redirectCheckout) window.location.href = '/checkout';
+      }
+
+      document.getElementById('pdpAddBtn').addEventListener('click', () => doAdd(false));
+      document.getElementById('pdpBuyBtn').addEventListener('click', () => doAdd(true));
+
+      // Mobile sticky bar
+      if (window.innerWidth <= 768 && product.in_stock !== false) {
+        const sticky = document.getElementById('pdpStickyBar');
+        sticky.style.display = 'flex';
+        document.getElementById('stickyPrice').textContent = SkyloStore.money(product.selling_price);
+        document.getElementById('stickyAddBtn').addEventListener('click', () => doAdd(false));
+      }
+
+      // Related products
+      const related = catalog.filter(p => p.slug !== product.slug && p.category_key === product.category_key).slice(0, 4);
+      if (related.length > 0) {
+        document.getElementById('relatedSection').style.display = '';
+        const rg = document.getElementById('relatedGrid');
+        rg.innerHTML = related.map(SkyloStore.renderProductCard).join('');
+        SkyloStore.bindProductGridEvents(rg, catalog);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1380 @@
+/* =============================================================================
+   Skylo — Premium Minimalist E-Commerce Design System
+   Colour Palette:
+     80% White & Light (#FFFFFF, #F7FAFC, #EAF4FA)
+     15% Primary Deep Sky Blue (#164E73)
+      5% Dark Navy (#123B5D)
+   ============================================================================= */
+
+:root {
+  --skylo-primary: #164E73;
+  --skylo-primary-hover: #103b58;
+  --skylo-navy: #123B5D;
+  --skylo-soft: #EAF4FA;
+  --skylo-bg: #F7FAFC;
+  --skylo-white: #FFFFFF;
+  --skylo-text: #172B3A;
+  --skylo-muted: #647789;
+  --skylo-border: #DCE7EF;
+  --skylo-success: #166534;
+  --skylo-success-bg: #F0FDF4;
+  --skylo-danger: #991B1B;
+  --skylo-danger-bg: #FEF2F2;
+  --skylo-radius-sm: 8px;
+  --skylo-radius-md: 12px;
+  --skylo-radius-lg: 16px;
+  --skylo-radius-pill: 9999px;
+  --skylo-shadow-sm: 0 1px 3px rgba(18, 59, 93, 0.06);
+  --skylo-shadow-md: 0 8px 24px rgba(18, 59, 93, 0.08);
+  --skylo-container: 1280px;
+  --skylo-header-h: 68px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--skylo-text);
+  background: var(--skylo-bg);
+  line-height: 1.55;
+  overflow-x: clip;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--skylo-primary);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--skylo-container);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ── Announcement Bar ─────────────────────────────────────────────────────── */
+.skylo-topbar {
+  background: var(--skylo-navy);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 8px 16px;
+  text-align: center;
+}
+
+.skylo-topbar-inner {
+  max-width: var(--skylo-container);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.skylo-topbar a {
+  color: #FFFFFF;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.skylo-topbar a:hover { text-decoration: underline; }
+
+/* ── Sticky Minimalist Header ─────────────────────────────────────────────── */
+.skylo-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--skylo-border);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.skylo-header-inner {
+  max-width: var(--skylo-container);
+  margin: 0 auto;
+  height: var(--skylo-header-h);
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.skylo-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--skylo-navy);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.skylo-logo img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.skylo-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.skylo-nav a {
+  text-decoration: none;
+  color: var(--skylo-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: var(--skylo-radius-pill);
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.skylo-nav a:hover {
+  background: var(--skylo-soft);
+  color: var(--skylo-primary);
+}
+
+.skylo-nav a.active {
+  background: var(--skylo-soft);
+  color: var(--skylo-primary);
+}
+
+.skylo-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.skylo-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 210px;
+  background: var(--skylo-bg);
+  border: 1px solid var(--skylo-border);
+  border-radius: var(--skylo-radius-pill);
+  padding: 0 12px;
+  height: 40px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.skylo-search-wrap:focus-within {
+  background: var(--skylo-white);
+  border-color: var(--skylo-primary);
+}
+
+.skylo-search-wrap input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 13.5px;
+  color: var(--skylo-text);
+  padding-left: 6px;
+}
+
+.skylo-search-wrap button {
+  background: none;
+  border: none;
+  color: var(--skylo-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+}
+
+.skylo-icon-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--skylo-border);
+  background: var(--skylo-white);
+  color: var(--skylo-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  flex-shrink: 0;
+}
+
+.skylo-icon-btn:hover {
+  background: var(--skylo-soft);
+  border-color: var(--skylo-primary);
+  color: var(--skylo-primary);
+}
+
+.skylo-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: var(--skylo-primary);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.skylo-menu-btn {
+  display: none;
+}
+
+/* ── Mobile Navigation Drawer ─────────────────────────────────────────────── */
+.skylo-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 59, 93, 0.42);
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.skylo-drawer-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.skylo-mobile-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(320px, 88vw);
+  background: var(--skylo-white);
+  z-index: 201;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+  box-shadow: var(--skylo-shadow-md);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.skylo-mobile-drawer.open {
+  transform: translateX(0);
+}
+
+.skylo-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--skylo-border);
+}
+
+.skylo-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.skylo-drawer-search {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.skylo-drawer-search input {
+  flex: 1;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--skylo-border);
+  border-radius: var(--skylo-radius-md);
+  font-size: 16px;
+  background: var(--skylo-bg);
+}
+
+.skylo-drawer-body a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: var(--skylo-radius-md);
+  text-decoration: none;
+  color: var(--skylo-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.skylo-drawer-body a:hover,
+.skylo-drawer-body a.active {
+  background: var(--skylo-soft);
+  color: var(--skylo-primary);
+}
+
+.skylo-drawer-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--skylo-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 14px 14px 4px;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────────────── */
+.btn-skylo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: var(--skylo-radius-md);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-skylo-primary {
+  background: var(--skylo-primary);
+  color: #FFFFFF;
+}
+
+.btn-skylo-primary:hover:not(:disabled) {
+  background: var(--skylo-primary-hover);
+}
+
+.btn-skylo-secondary {
+  background: var(--skylo-white);
+  color: var(--skylo-primary);
+  border-color: var(--skylo-border);
+}
+
+.btn-skylo-secondary:hover:not(:disabled) {
+  background: var(--skylo-soft);
+  border-color: var(--skylo-primary);
+}
+
+.btn-skylo-navy {
+  background: var(--skylo-navy);
+  color: #FFFFFF;
+}
+
+.btn-skylo:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Hero Section ─────────────────────────────────────────────────────────── */
+.skylo-hero {
+  background: var(--skylo-white);
+  border-bottom: 1px solid var(--skylo-border);
+}
+
+.skylo-hero-inner {
+  max-width: var(--skylo-container);
+  margin: 0 auto;
+  padding: 56px 20px;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.skylo-eyebrow {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: var(--skylo-radius-pill);
+  background: var(--skylo-soft);
+  color: var(--skylo-primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.skylo-hero h1 {
+  font-size: clamp(32px, 4.4vw, 52px);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--skylo-navy);
+  margin-bottom: 16px;
+}
+
+.skylo-hero p {
+  font-size: 16.5px;
+  color: var(--skylo-muted);
+  max-width: 520px;
+  margin-bottom: 28px;
+}
+
+.skylo-hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.skylo-hero-card {
+  background: var(--skylo-soft);
+  border: 1px solid var(--skylo-border);
+  border-radius: 20px;
+  padding: 28px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.skylo-hero-tile {
+  background: var(--skylo-white);
+  border: 1px solid var(--skylo-border);
+  border-radius: var(--skylo-radius-lg);
+  padding: 22px 16px;
+  text-align: center;
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.skylo-hero-tile:hover {
+  border-color: var(--skylo-primary);
+  transform: translateY(-2px);
+}
+
+.skylo-hero-tile .emoji {
+  font-size: 38px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.skylo-hero-tile strong {
+  display: block;
+  font-size: 14px;
+  color: var(--skylo-text);
+}
+
+/* ── Sections ─────────────────────────────────────────────────────────────── */
+.skylo-section {
+  padding: 56px 0;
+}
+
+.skylo-section-alt {
+  background: var(--skylo-white);
+  border-top: 1px solid var(--skylo-border);
+  border-bottom: 1px solid var(--skylo-border);
+}
+
+.skylo-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.skylo-section-head h2 {
+  font-size: clamp(22px, 2.8vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--skylo-navy);
+}
+
+.skylo-section-head p {
+  font-size: 14.5px;
+  color: var(--skylo-muted);
+  margin-top: 4px;
+}
+
+.skylo-link-more {
+  color: var(--skylo-primary);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.skylo-link-more:hover { text-decoration: underline; }
+
+/* ── Product Cards & Grids ────────────────────────────────────────────────── */
+.skylo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.skylo-grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.skylo-card {
+  background: var(--skylo-white);
+  border: 1px solid var(--skylo-border);
+  border-radius: var(--skylo-radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  min-width: 0;
+}
+
+.skylo-card:hover {
+  border-color: #b7cede;
+  box-shadow: var(--skylo-shadow-sm);
+}
+
+.skylo-card-media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--skylo-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.skylo-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.skylo-card-emoji {
+  font-size: clamp(44px, 6vw, 68px);
+  user-select: none;
+}
+
+.skylo-card-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: var(--skylo-white);
+  color: var(--skylo-primary);
+  border: 1px solid var(--skylo-border);
+  border-radius: var(--skylo-radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+}
+
+.skylo-wish-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--skylo-border);
+  color: var(--skylo-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.skylo-wish-btn.active {
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.skylo-card-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.skylo-card-cat {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--skylo-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.skylo-card-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--skylo-text);
+  line-height: 1.35;
+  text-decoration: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.skylo-card-title:hover { color: var(--skylo-primary); }
+
+.skylo-card-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.skylo-price {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--skylo-navy);
+}
+
+.skylo-compare {
+  font-size: 13px;
+  color: var(--skylo-muted);
+  text-decoration: line-through;
+}
+
+.skylo-card-btn {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--skylo-primary);
+  background: var(--skylo-white);
+  color: var(--skylo-primary);
+  border-radius: var(--skylo-radius-sm);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.skylo-card-btn:hover {
+  background: var(--skylo-primary);
+  color: #FFFFFF;
+}
+
+/* ── Category Cards ───────────────────────────────────────────────────────── */
+.skylo-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.skylo-cat-card {
+  background: var(--skylo-white);
+  border: 1px solid var(--skylo-border);
+  border-radius: var(--skylo-radius-lg);
+  padding: 28px 20px;
+  text-align: center;
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.skylo-cat-card:hover {
+  border-color: var(--skylo-primary);
+  box-shadow: var(--skylo-shadow-sm);
+}
+
+.skylo-cat-card .icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: var(--skylo-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+}
+
+.skylo-cat-card h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--skylo-navy);
+  margin-bottom: 4px;
+}
+
+.skylo-cat-card span {
+  font-size: 13px;
+  color: var(--skylo-muted);
+}
+
+/* ── Trust Strip ──────────────────────────────────────────────────────────── */
+.skylo-trust-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.skylo-trust-item {
+  background: var(--skylo-white);
+  border: 1px solid var(--skylo-border);
+  border-radius: var(--skylo-radius-lg);
+  padding: 22px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.skylo-trust-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--skylo-radius-md);
+  background: var(--skylo-soft);
+  color: var(--skylo-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.skylo-trust-item strong {
+  display: block;
+  font-size: 14.5px;
+  color: var(--skylo-navy);
+  margin-bottom: 2px;
+}
+
+.skylo-trust-item p {
+  font-size: 13px;
+  color: var(--skylo-muted);
+}
+
+/* ── Newsletter ───────────────────────────────────────────────────────────── */
+.skylo-newsletter {
+  background: var(--skylo-soft);
+  border: 1px solid var(--skylo-border);
+  border-radius: 20px;
+  padding: 40px 28px;
+  text-align: center;
+}
+
+.skylo-newsletter h2 {
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 800;
+  color: var(--skylo-navy);
+  margin-bottom: 8px;
+}
+
+.skylo-newsletter p {
+  font-size: 14.5px;
+  color: var(--skylo-muted);
+  margin-bottom: 22px;
+}
+
+.skylo-newsletter-form {
+  max-width: 460px;
+  margin: 0 auto;
+  display: flex;
+  gap: 10px;
+}
+
+.skylo-newsletter-form input {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--skylo-border);
+  border-radius: var(--skylo-radius-md);
+  background: var(--skylo-white);
+  font-size: 15px;
+  color: var(--skylo-text);
+}
+
+/* ── Deep Navy Footer (#123B5D) ───────────────────────────────────────────── */
+.skylo-footer {
+  background: rgba(18, 59, 93, 0.96);
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: auto;
+  padding: 56px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+}
+
+.skylo-footer-grid {
+  max-width: var(--skylo-container);
+  margin: 0 auto 40px;
+  display: grid;
+  grid-template-columns: 1.8fr 1fr 1fr 1.2fr;
+  gap: 36px;
+}
+
+.skylo-footer-brand .skylo-logo {
+  color: #FFFFFF;
+  margin-bottom: 14px;
+}
+
+.skylo-footer-brand p {
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 320px;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: 18px;
+}
+
+.skylo-footer-col h4 {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #FFFFFF;
+  margin-bottom: 14px;
+}
+
+.skylo-footer-col a {
+  display: block;
+  padding: 5px 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.skylo-footer-col a:hover {
+  color: #FFFFFF;
+}
+
+.skylo-footer-bottom {
+  max-width: var(--skylo-container);
+  margin: 0 auto;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.skylo-footer-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.skylo-pay-tag {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.skylo-admin-link {
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skylo-admin-link:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* ── Toast Notification ───────────────────────────────────────────────────── */
+.skylo-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translate(-50%, 80px);
+  background: var(--skylo-navy);
+  color: #FFFFFF;
+  padding: 12px 20px;
+  border-radius: var(--skylo-radius-pill);
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: var(--skylo-shadow-md);
+  z-index: 999;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+
+.skylo-toast.show {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+.skylo-toast.error { background: var(--skylo-danger); }
+.skylo-toast.success { background: var(--skylo-success); }
+
+/* ── Breadcrumb & Page Header ─────────────────────────────────────────────── */
+.skylo-page-head {
+  background: var(--skylo-white);
+  border-bottom: 1px solid var(--skylo-border);
+  padding: 28px 0;
+}
+
+.skylo-breadcrumb {
+  font-size: 13px;
+  color: var(--skylo-muted);
+  margin-bottom: 8px;
+}
+
+.skylo-breadcrumb a {
+  color: var(--skylo-primary);
+  text-decoration: none;
+}
+
+.skylo-page-head h1 {
+  font-size: clamp(24px, 3.4vw, 34px);
+  font-weight: 800;
+  color: var(--skylo-navy);
+  letter-spacing: -0.02em;
+}
+
+.skylo-page-head p {
+  font-size: 15px;
+  color: var(--skylo-muted);
+  margin-top: 6px;
+}
+
+/* ── Content Card (Policies / About / Contact) ────────────────────────────── */
+.skylo-doc-card {
+  background: var(--skylo-white);
+  border: 1px solid var(--skylo-border);
+  border-radius: var(--skylo-radius-lg);
+  padding: 36px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.skylo-doc-card h2 {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--skylo-navy);
+  margin: 26px 0 10px;
+}
+
+.skylo-doc-card h2:first-child { margin-top: 0; }
+
+.skylo-doc-card p, .skylo-doc-card li {
+  font-size: 15px;
+  color: var(--skylo-text);
+  line-height: 1.7;
+  margin-bottom: 10px;
+}
+
+.skylo-doc-card ul {
+  padding-left: 20px;
+  margin-bottom: 14px;
+}
+
+/* ── Form Fields ──────────────────────────────────────────────────────────── */
+.skylo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  min-width: 0;
+}
+
+.skylo-field label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--skylo-text);
+}
+
+.skylo-field input,
+.skylo-field select,
+.skylo-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--skylo-border);
+  border-radius: var(--skylo-radius-sm);
+  background: var(--skylo-white);
+  color: var(--skylo-text);
+  font-size: 15px;
+  transition: border-color 0.15s ease;
+}
+
+.skylo-field textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.skylo-field input:focus,
+.skylo-field select:focus,
+.skylo-field textarea:focus {
+  outline: none;
+  border-color: var(--skylo-primary);
+}
+
+.skylo-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* ── Product Detail Page (PDP) ────────────────────────────────────────────── */
+.skylo-pdp-layout {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 44px;
+  align-items: start;
+}
+
+.skylo-pdp-main-img {
+  aspect-ratio: 4 / 5;
+  background: var(--skylo-soft);
+  border: 1px solid var(--skylo-border);
+  border-radius: var(--skylo-radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.skylo-pdp-main-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--skylo-white);
+}
+
+.skylo-pdp-thumbs {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.skylo-pdp-thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--skylo-radius-sm);
+  border: 2px solid var(--skylo-border);
+  background: var(--skylo-white);
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.skylo-pdp-thumb.active {
+  border-color: var(--skylo-primary);
+}
+
+.skylo-pdp-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.skylo-pdp-info {
+  background: var(--skylo-white);
+  border: 1px solid var(--skylo-border);
+  border-radius: var(--skylo-radius-lg);
+  padding: 28px;
+}
+
+.skylo-pdp-title {
+  font-size: clamp(22px, 2.8vw, 30px);
+  font-weight: 800;
+  color: var(--skylo-navy);
+  line-height: 1.25;
+  margin: 8px 0 12px;
+}
+
+.skylo-pdp-price {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--skylo-primary);
+}
+
+.skylo-option-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.skylo-opt-pill {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--skylo-radius-sm);
+  border: 1px solid var(--skylo-border);
+  background: var(--skylo-white);
+  color: var(--skylo-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.skylo-opt-pill.active {
+  background: var(--skylo-primary);
+  border-color: var(--skylo-primary);
+  color: #FFFFFF;
+}
+
+.skylo-qty-row {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--skylo-border);
+  border-radius: var(--skylo-radius-sm);
+  overflow: hidden;
+  background: var(--skylo-white);
+}
+
+.skylo-qty-row button {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--skylo-text);
+}
+
+.skylo-qty-row span {
+  min-width: 36px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.skylo-pdp-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.skylo-pdp-sticky-mobile {
+  display: none;
+}
+
+/* ── Cart & Checkout Layout ───────────────────────────────────────────────── */
+.skylo-two-col {
+  display: grid;
+  grid-template-columns: 1.45fr 0.95fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.skylo-surface {
+  background: var(--skylo-white);
+  border: 1px solid var(--skylo-border);
+  border-radius: var(--skylo-radius-lg);
+  padding: 24px;
+}
+
+.skylo-cart-row {
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--skylo-border);
+}
+
+.skylo-cart-row:last-child { border-bottom: none; }
+
+.skylo-cart-thumb {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--skylo-radius-sm);
+  background: var(--skylo-soft);
+  border: 1px solid var(--skylo-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 30px;
+}
+
+.skylo-cart-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.skylo-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  font-size: 14.5px;
+  color: var(--skylo-text);
+}
+
+.skylo-summary-row.total {
+  border-top: 1px solid var(--skylo-border);
+  margin-top: 8px;
+  padding-top: 14px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--skylo-navy);
+}
+
+/* ── Shop Filters & Toolbar ───────────────────────────────────────────────── */
+.skylo-shop-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.skylo-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.skylo-cat-pill {
+  min-height: 40px;
+  padding: 7px 15px;
+  border-radius: var(--skylo-radius-pill);
+  border: 1px solid var(--skylo-border);
+  background: var(--skylo-white);
+  color: var(--skylo-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.skylo-cat-pill.active,
+.skylo-cat-pill:hover {
+  background: var(--skylo-primary);
+  border-color: var(--skylo-primary);
+  color: #FFFFFF;
+}
+
+/* ── Responsive Breakpoints (1440 → 1024 → 768 → 430 → 360) ──────────────── */
+@media (max-width: 1180px) {
+  .skylo-search-wrap { width: 165px; }
+  .skylo-nav a { padding: 8px 9px; font-size: 13px; }
+}
+
+@media (max-width: 1024px) {
+  .skylo-nav { display: none; }
+  .skylo-menu-btn { display: inline-flex; }
+  .skylo-hero-inner { grid-template-columns: 1fr; gap: 32px; padding: 40px 20px; }
+  .skylo-grid { grid-template-columns: repeat(3, 1fr); }
+  .skylo-cat-grid { grid-template-columns: repeat(2, 1fr); }
+  .skylo-trust-grid { grid-template-columns: repeat(2, 1fr); }
+  .skylo-footer-grid { grid-template-columns: 1fr 1fr; }
+  .skylo-pdp-layout { grid-template-columns: 1fr; gap: 28px; }
+  .skylo-two-col { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .skylo-search-wrap { display: none; }
+  .skylo-header-inner { padding: 0 14px; gap: 10px; }
+  .skylo-section { padding: 40px 0; }
+  .skylo-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .skylo-grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .skylo-cat-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .skylo-trust-grid { grid-template-columns: 1fr; gap: 12px; }
+  .skylo-form-row { grid-template-columns: 1fr; gap: 0; }
+  .skylo-newsletter-form { flex-direction: column; }
+  .skylo-doc-card { padding: 24px 18px; }
+  .skylo-pdp-info { padding: 20px 16px; }
+  .skylo-pdp-actions { grid-template-columns: 1fr; }
+  .skylo-footer-grid { grid-template-columns: 1fr; gap: 28px; }
+  .skylo-footer-bottom { flex-direction: column; text-align: center; }
+  .skylo-field input, .skylo-field select, .skylo-field textarea { font-size: 16px; }
+
+  .skylo-pdp-sticky-mobile {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    background: var(--skylo-white);
+    border-top: 1px solid var(--skylo-border);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    gap: 12px;
+    align-items: center;
+    box-shadow: 0 -4px 16px rgba(18, 59, 93, 0.08);
+  }
+  .skylo-pdp-sticky-mobile .btn-skylo { flex: 1; }
+}
+
+@media (max-width: 430px) {
+  .container { padding: 0 14px; }
+  .skylo-hero-inner { padding: 28px 14px; }
+  .skylo-hero-card { padding: 14px; gap: 10px; }
+  .skylo-hero-tile { padding: 16px 10px; }
+  .skylo-card-body { padding: 11px; gap: 6px; }
+  .skylo-card-title { font-size: 13.5px; }
+  .skylo-price { font-size: 15px; }
+  .skylo-cart-row { grid-template-columns: 64px 1fr; }
+  .skylo-cart-row .skylo-cart-actions { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+  .skylo-cart-thumb { width: 64px; height: 64px; }
+  .skylo-icon-btn { width: 42px; height: 42px; }
+}

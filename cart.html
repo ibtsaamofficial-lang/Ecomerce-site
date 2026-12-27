@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Shopping Cart — Skylo</title>
+  <meta name="robots" content="noindex, follow">
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/skylo-theme.css">
+</head>
+<body>
+  <div id="skyloHeader"></div>
+
+  <main>
+    <section class="skylo-page-head">
+      <div class="container">
+        <div class="skylo-breadcrumb"><a href="/">Home</a> / <span>Shopping Cart</span></div>
+        <h1>Your Shopping Cart</h1>
+      </div>
+    </section>
+
+    <section class="skylo-section" style="padding-top:28px">
+      <div class="container" id="cartMount"></div>
+    </section>
+  </main>
+
+  <div id="skyloFooter"></div>
+
+  <script src="/assets/skylo-store.js"></script>
+  <script>
+    (function () {
+      SkyloStore.renderShell('/cart');
+      const mount = document.getElementById('cartMount');
+
+      function render() {
+        const cart = SkyloStore.getCart();
+        if (cart.length === 0) {
+          mount.innerHTML = `
+            <div class="skylo-surface" style="text-align:center;padding:56px 20px">
+              <div style="font-size:48px;margin-bottom:12px" aria-hidden="true">🛍️</div>
+              <h2 style="color:var(--skylo-navy);margin-bottom:8px">Your cart is empty</h2>
+              <p style="color:var(--skylo-muted);margin-bottom:22px">Explore our latest essentials to add items to your cart.</p>
+              <a href="/shop" class="btn-skylo btn-skylo-primary">Continue Shopping</a>
+            </div>`;
+          return;
+        }
+
+        const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+        const shipping = subtotal >= 50 ? 0 : 5.99;
+        const total = subtotal + shipping;
+
+        mount.innerHTML = `
+          <div class="skylo-two-col">
+            <div class="skylo-surface">
+              ${cart.map((item, idx) => {
+                const isUrl = item.img && /^https?:\/\//i.test(String(item.img));
+                return `
+                  <div class="skylo-cart-row">
+                    <div class="skylo-cart-thumb">
+                      ${isUrl ? `<img src="${SkyloStore.esc(item.img)}" alt="${SkyloStore.esc(item.title)}">` : SkyloStore.esc(item.img || '🛍️')}
+                    </div>
+                    <div style="min-width:0">
+                      <a href="${item.slug ? `/product/${SkyloStore.esc(item.slug)}` : '/shop'}" style="font-weight:700;color:var(--skylo-navy);text-decoration:none;display:block;margin-bottom:4px">${SkyloStore.esc(item.title)}</a>
+                      ${item.variant_name || item.size ? `<div style="font-size:12.5px;color:var(--skylo-muted);margin-bottom:4px">${SkyloStore.esc([item.variant_name, item.size].filter(Boolean).join(' · '))}</div>` : ''}
+                      <div style="font-weight:700;color:var(--skylo-primary)">${SkyloStore.money(item.price)}</div>
+                    </div>
+                    <div class="skylo-cart-actions" style="display:flex;align-items:center;gap:10px">
+                      <div class="skylo-qty-row">
+                        <button type="button" data-dec="${idx}" aria-label="Decrease quantity">−</button>
+                        <span>${item.qty}</span>
+                        <button type="button" data-inc="${idx}" aria-label="Increase quantity">+</button>
+                      </div>
+                      <button type="button" data-rem="${idx}" aria-label="Remove item" style="width:40px;height:40px;border:1px solid var(--skylo-border);border-radius:8px;background:#fff;color:var(--skylo-danger);cursor:pointer;font-size:18px">&times;</button>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+
+            <div class="skylo-surface">
+              <h2 style="font-size:18px;font-weight:800;color:var(--skylo-navy);margin-bottom:14px">Order Summary</h2>
+              <div class="skylo-summary-row"><span>Subtotal</span><span>${SkyloStore.money(subtotal)}</span></div>
+              <div class="skylo-summary-row"><span>Shipping</span><span>${shipping === 0 ? 'FREE' : SkyloStore.money(shipping)}</span></div>
+              ${shipping > 0 ? `<div style="font-size:12.5px;color:var(--skylo-primary);background:var(--skylo-soft);padding:8px 12px;border-radius:8px;margin:6px 0">Add ${SkyloStore.money(50 - subtotal)} more for free shipping.</div>` : ''}
+              <div class="skylo-summary-row total"><span>Total</span><span>${SkyloStore.money(total)}</span></div>
+              <a href="/checkout" class="btn-skylo btn-skylo-primary" style="width:100%;margin-top:16px">Proceed to Checkout →</a>
+              <a href="/shop" class="btn-skylo btn-skylo-secondary" style="width:100%;margin-top:10px">Continue Shopping</a>
+            </div>
+          </div>
+        `;
+
+        mount.querySelectorAll('[data-inc]').forEach(b => b.addEventListener('click', () => {
+          const c = SkyloStore.getCart(); c[b.dataset.inc].qty++; SkyloStore.saveCart(c); render();
+        }));
+        mount.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => {
+          const c = SkyloStore.getCart(); const i = parseInt(b.dataset.dec, 10);
+          if (c[i].qty > 1) c[i].qty--; else c.splice(i, 1);
+          SkyloStore.saveCart(c); render();
+        }));
+        mount.querySelectorAll('[data-rem]').forEach(b => b.addEventListener('click', () => {
+          const c = SkyloStore.getCart(); c.splice(parseInt(b.dataset.rem, 10), 1);
+          SkyloStore.saveCart(c); render();
+        }));
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>

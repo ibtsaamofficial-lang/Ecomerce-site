@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Checkout — Skylo</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/skylo-theme.css">
+</head>
+<body>
+  <div id="skyloHeader"></div>
+
+  <main>
+    <section class="skylo-page-head">
+      <div class="container">
+        <div class="skylo-breadcrumb"><a href="/">Home</a> / <a href="/cart">Cart</a> / <span>Checkout</span></div>
+        <h1>Secure Checkout</h1>
+      </div>
+    </section>
+
+    <section class="skylo-section" style="padding-top:28px">
+      <div class="container" id="checkoutMount"></div>
+    </section>
+  </main>
+
+  <div id="skyloFooter"></div>
+
+  <script src="/assets/skylo-store.js"></script>
+  <script>
+    (function () {
+      SkyloStore.renderShell('/checkout');
+      const mount = document.getElementById('checkoutMount');
+      const cart = SkyloStore.getCart();
+
+      if (cart.length === 0) {
+        mount.innerHTML = `
+          <div class="skylo-surface" style="text-align:center;padding:56px 20px">
+            <h2 style="color:var(--skylo-navy);margin-bottom:8px">No items to check out</h2>
+            <p style="color:var(--skylo-muted);margin-bottom:22px">Add products to your cart before proceeding to checkout.</p>
+            <a href="/shop" class="btn-skylo btn-skylo-primary">Shop All Products</a>
+          </div>`;
+        return;
+      }
+
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const shipping = subtotal >= 50 ? 0 : 5.99;
+      const total = subtotal + shipping;
+
+      mount.innerHTML = `
+        <div class="skylo-two-col">
+          <form class="skylo-surface" id="checkoutPageForm" novalidate>
+            <h2 style="font-size:18px;font-weight:800;color:var(--skylo-navy);margin-bottom:18px">Shipping Details</h2>
+            <div class="skylo-form-row">
+              <div class="skylo-field">
+                <label for="ckName">Full Name *</label>
+                <input type="text" id="ckName" required placeholder="e.g. Ali Hassan" autocomplete="name">
+              </div>
+              <div class="skylo-field">
+                <label for="ckPhone">Phone Number *</label>
+                <input type="tel" id="ckPhone" required placeholder="+92 3xx xxxxxxx" autocomplete="tel">
+              </div>
+            </div>
+            <div class="skylo-field">
+              <label for="ckEmail">Email Address *</label>
+              <input type="email" id="ckEmail" required placeholder="you@example.com" autocomplete="email">
+            </div>
+            <div class="skylo-field">
+              <label for="ckAddress">Delivery Address *</label>
+              <input type="text" id="ckAddress" required placeholder="House #, Street, City, Country" autocomplete="street-address">
+            </div>
+            <div class="skylo-field">
+              <label for="ckNotes">Order Notes (optional)</label>
+              <textarea id="ckNotes" placeholder="Preferred delivery instructions"></textarea>
+            </div>
+            <div style="padding:14px 16px;border-radius:var(--skylo-radius-md);background:var(--skylo-soft);border:1px solid var(--skylo-border);margin-bottom:18px;font-size:14px">
+              <strong>Payment Method:</strong> Cash on Delivery (COD)
+            </div>
+            <div id="ckErr" style="display:none;background:var(--skylo-danger-bg);color:var(--skylo-danger);padding:12px 14px;border-radius:8px;margin-bottom:14px;font-size:13.5px;font-weight:600"></div>
+            <button type="submit" class="btn-skylo btn-skylo-primary" id="ckSubmitBtn" style="width:100%;min-height:48px;font-size:15px">Place Order — ${SkyloStore.money(total)}</button>
+          </form>
+
+          <div class="skylo-surface">
+            <h2 style="font-size:18px;font-weight:800;color:var(--skylo-navy);margin-bottom:14px">Order Summary (${cart.length})</h2>
+            ${cart.map(item => {
+              const isUrl = item.img && /^https?:\/\//i.test(String(item.img));
+              return `
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--skylo-border)">
+                  <div style="width:52px;height:52px;border-radius:8px;background:var(--skylo-soft);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0">
+                    ${isUrl ? `<img src="${SkyloStore.esc(item.img)}" alt="" style="width:100%;height:100%;object-fit:cover">` : SkyloStore.esc(item.img || '🛍️')}
+                  </div>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:13.5px;font-weight:700;color:var(--skylo-navy)">${SkyloStore.esc(item.title)}</div>
+                    <div style="font-size:12px;color:var(--skylo-muted)">Qty ${item.qty}</div>
+                  </div>
+                  <div style="font-weight:700;font-size:14px">${SkyloStore.money(item.price * item.qty)}</div>
+                </div>`;
+            }).join('')}
+            <div class="skylo-summary-row" style="margin-top:8px"><span>Subtotal</span><span>${SkyloStore.money(subtotal)}</span></div>
+            <div class="skylo-summary-row"><span>Shipping</span><span>${shipping === 0 ? 'FREE' : SkyloStore.money(shipping)}</span></div>
+            <div class="skylo-summary-row total"><span>Total</span><span>${SkyloStore.money(total)}</span></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('checkoutPageForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('ckErr');
+        const btn = document.getElementById('ckSubmitBtn');
+        errEl.style.display = 'none';
+
+        const name = document.getElementById('ckName').value.trim();
+        const phone = document.getElementById('ckPhone').value.trim();
+        const email = document.getElementById('ckEmail').value.trim();
+        const address = document.getElementById('ckAddress').value.trim();
+        const notes = document.getElementById('ckNotes').value.trim();
+
+        if (!name || !email || !address || !phone) {
+          errEl.textContent = 'Please complete your name, phone number, email, and delivery address.';
+          errEl.style.display = 'block';
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Submitting order…';
+
+        try {
+          const orderId = await SkyloStore.submitOrder({
+            customer_name: name,
+            customer_email: email,
+            customer_phone: phone,
+            shipping_address: address,
+            notes: notes || null,
+            items: cart,
+            subtotal: parseFloat(subtotal.toFixed(2)),
+          });
+
+          SkyloStore.saveCart([]);
+          const shortId = orderId ? String(orderId).substring(0, 8).toUpperCase() : 'CONFIRMED';
+          mount.innerHTML = `
+            <div class="skylo-surface" style="max-width:600px;margin:0 auto;text-align:center;padding:48px 24px">
+              <div style="font-size:52px;margin-bottom:12px" aria-hidden="true">✅</div>
+              <h2 style="font-size:24px;font-weight:800;color:var(--skylo-navy);margin-bottom:8px">Order Placed Successfully</h2>
+              <p style="color:var(--skylo-muted);margin-bottom:18px">Thank you for shopping with Skylo. Your order has been saved and is awaiting confirmation.</p>
+              <div style="display:inline-block;padding:12px 24px;border-radius:12px;background:var(--skylo-soft);border:1px solid var(--skylo-border);margin-bottom:22px">
+                <div style="font-size:11.5px;font-weight:700;color:var(--skylo-muted);text-transform:uppercase">Your Order ID</div>
+                <div style="font-family:monospace;font-size:22px;font-weight:800;color:var(--skylo-primary);margin-top:4px">${SkyloStore.esc(shortId)}</div>
+              </div>
+              <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+                <a href="/track-order" class="btn-skylo btn-skylo-primary">Track Order</a>
+                <a href="/shop" class="btn-skylo btn-skylo-secondary">Continue Shopping</a>
+              </div>
+            </div>`;
+        } catch (err) {
+          errEl.textContent = err.message || 'Order submission failed. Please try again.';
+          errEl.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = `Place Order — ${SkyloStore.money(total)}`;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

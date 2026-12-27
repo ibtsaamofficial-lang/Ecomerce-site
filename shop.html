@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Shop All — Skylo</title>
+  <meta name="description" content="Browse Skylo's collection of everyday apparel, footwear, and accessories. Filter by category, price, and availability.">
+  <link rel="canonical" href="https://skylo.live/shop">
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/skylo-theme.css">
+</head>
+<body>
+  <div id="skyloHeader"></div>
+
+  <main>
+    <section class="skylo-page-head">
+      <div class="container">
+        <div class="skylo-breadcrumb" id="shopBreadcrumb"><a href="/">Home</a> / <span>Shop All</span></div>
+        <h1 id="shopHeading">Shop All</h1>
+        <p id="shopSubheading">Curated everyday essentials across apparel, footwear, and accessories.</p>
+      </div>
+    </section>
+
+    <section class="skylo-section" style="padding-top:28px">
+      <div class="container">
+        <!-- Category Pills & Toolbar -->
+        <div class="skylo-shop-toolbar">
+          <div class="skylo-filter-bar" id="shopCatBar">
+            <a href="/shop" class="skylo-cat-pill" data-cat="all">All</a>
+            <a href="/new-arrivals" class="skylo-cat-pill" data-cat="new">New Arrivals</a>
+            <a href="/category/men" class="skylo-cat-pill" data-cat="men">Men</a>
+            <a href="/category/women" class="skylo-cat-pill" data-cat="women">Women</a>
+            <a href="/category/footwear" class="skylo-cat-pill" data-cat="footwear">Footwear</a>
+            <a href="/category/accessories" class="skylo-cat-pill" data-cat="accessories">Accessories</a>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span id="shopCount" style="font-size:13.5px;color:var(--skylo-muted);font-weight:600">Loading…</span>
+            <select id="shopSort" aria-label="Sort products" style="min-height:40px;padding:0 12px;border:1px solid var(--skylo-border);border-radius:var(--skylo-radius-sm);background:#fff;color:var(--skylo-text);font-size:13.5px;font-weight:600">
+              <option value="newest">Sort: Newest</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Inline Price & Availability Filters -->
+        <div class="skylo-surface" style="margin-bottom:24px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+          <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:190px">
+            <input type="search" id="shopQuery" placeholder="Filter by keyword…" style="width:100%;min-height:40px;padding:0 12px;border:1px solid var(--skylo-border);border-radius:var(--skylo-radius-sm);font-size:14px">
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <input type="number" id="shopMin" placeholder="Min $" min="0" style="width:86px;min-height:40px;padding:0 10px;border:1px solid var(--skylo-border);border-radius:var(--skylo-radius-sm);font-size:14px">
+            <span style="color:var(--skylo-muted)">–</span>
+            <input type="number" id="shopMax" placeholder="Max $" min="0" style="width:86px;min-height:40px;padding:0 10px;border:1px solid var(--skylo-border);border-radius:var(--skylo-radius-sm);font-size:14px">
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:40px">
+            <input type="checkbox" id="shopInStock" style="width:16px;height:16px">
+            <span>In Stock Only</span>
+          </label>
+          <button type="button" id="shopResetBtn" class="btn-skylo btn-skylo-secondary" style="min-height:40px;padding:6px 14px;font-size:13px">Clear Filters</button>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="skylo-grid" id="shopGrid"></div>
+
+        <!-- Load More -->
+        <div id="shopLoadMoreWrap" style="display:none;justify-content:center;margin-top:32px">
+          <button type="button" id="shopLoadMoreBtn" class="btn-skylo btn-skylo-secondary">Load More Products</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="skyloFooter"></div>
+
+  <script src="/assets/skylo-store.js"></script>
+  <script>
+    (async function () {
+      const path = window.location.pathname.replace(/\/+$/, '') || '/shop';
+      SkyloStore.renderShell(path);
+
+      const isNewArrivals = path === '/new-arrivals';
+      const catMatch = path.match(/^\/category\/([^/]+)$/);
+      const activeCat = isNewArrivals ? 'new' : (catMatch ? catMatch[1].toLowerCase() : 'all');
+
+      const headingMap = {
+        all: ['Shop All', 'Browse every Skylo piece across apparel, footwear, and accessories.'],
+        new: ['New Arrivals', 'Our latest releases and newly added essentials.'],
+        men: ["Men's Collection", 'Organic cotton sweatshirts, linen shirts, and everyday trousers.'],
+        women: ["Women's Collection", 'Effortless dresses, knitwear, and versatile staples.'],
+        footwear: ['Footwear', 'Minimalist leather sneakers and cushioned slides.'],
+        accessories: ['Accessories', 'Water-resistant backpacks, bags, and everyday carry essentials.'],
+      };
+      const [titleText, subText] = headingMap[activeCat] || headingMap.all;
+
+      document.title = `${titleText} — Skylo`;
+      document.getElementById('shopHeading').textContent = titleText;
+      document.getElementById('shopSubheading').textContent = subText;
+      document.getElementById('shopBreadcrumb').innerHTML = `<a href="/">Home</a> / <span>${SkyloStore.esc(titleText)}</span>`;
+      const canonical = document.querySelector('link[rel="canonical"]');
+      if (canonical) canonical.setAttribute('href', `https://skylo.live${path}`);
+
+      document.querySelectorAll('#shopCatBar .skylo-cat-pill').forEach(a => {
+        a.classList.toggle('active', a.dataset.cat === activeCat);
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const qEl = document.getElementById('shopQuery');
+      const minEl = document.getElementById('shopMin');
+      const maxEl = document.getElementById('shopMax');
+      const stockEl = document.getElementById('shopInStock');
+      const sortEl = document.getElementById('shopSort');
+      const gridEl = document.getElementById('shopGrid');
+      const countEl = document.getElementById('shopCount');
+      const moreWrap = document.getElementById('shopLoadMoreWrap');
+      const moreBtn = document.getElementById('shopLoadMoreBtn');
+
+      qEl.value = params.get('q') || '';
+      minEl.value = params.get('min') || '';
+      maxEl.value = params.get('max') || '';
+      stockEl.checked = params.get('inStock') === '1';
+      sortEl.value = params.get('sort') || 'newest';
+
+      const catalog = await SkyloStore.loadCatalog();
+      const PAGE_SIZE = 12;
+      let limit = PAGE_SIZE;
+
+      function syncUrl() {
+        const next = new URLSearchParams();
+        if (qEl.value.trim()) next.set('q', qEl.value.trim());
+        if (minEl.value.trim()) next.set('min', minEl.value.trim());
+        if (maxEl.value.trim()) next.set('max', maxEl.value.trim());
+        if (stockEl.checked) next.set('inStock', '1');
+        if (sortEl.value !== 'newest') next.set('sort', sortEl.value);
+        const qs = next.toString();
+        history.replaceState({}, '', qs ? `${path}?${qs}` : path);
+      }
+
+      function render() {
+        syncUrl();
+        const q = qEl.value.trim().toLowerCase();
+        const min = minEl.value !== '' ? parseFloat(minEl.value) : null;
+        const max = maxEl.value !== '' ? parseFloat(maxEl.value) : null;
+        const inStockOnly = stockEl.checked;
+        const sort = sortEl.value;
+
+        let list = catalog.filter(p => {
+          if (activeCat !== 'all' && activeCat !== 'new' && p.category_key !== activeCat) return false;
+          if (activeCat === 'new' && !(p.source === 'cjdropshipping' || /new/i.test(p.badge || '') || p.is_featured)) return false;
+          if (q && !(p.title + ' ' + p.description + ' ' + p.category_name + ' ' + p.sku).toLowerCase().includes(q)) return false;
+          if (min !== null && !Number.isNaN(min) && p.selling_price < min) return false;
+          if (max !== null && !Number.isNaN(max) && p.selling_price > max) return false;
+          if (inStockOnly && p.in_stock === false) return false;
+          return true;
+        });
+
+        if (sort === 'price-asc') list.sort((a, b) => a.selling_price - b.selling_price);
+        else if (sort === 'price-desc') list.sort((a, b) => b.selling_price - a.selling_price);
+
+        countEl.textContent = `${list.length} product${list.length !== 1 ? 's' : ''}`;
+
+        if (list.length === 0) {
+          gridEl.innerHTML = `
+            <div class="skylo-surface" style="grid-column:1/-1;text-align:center;padding:48px 20px">
+              <h3 style="color:var(--skylo-navy);margin-bottom:8px">No matching products found</h3>
+              <p style="color:var(--skylo-muted);margin-bottom:18px">Try removing a filter or browsing all categories.</p>
+              <a href="/shop" class="btn-skylo btn-skylo-primary">View All Products</a>
+            </div>`;
+          moreWrap.style.display = 'none';
+          return;
+        }
+
+        const shown = list.slice(0, limit);
+        gridEl.innerHTML = shown.map(SkyloStore.renderProductCard).join('');
+        SkyloStore.bindProductGridEvents(gridEl, catalog);
+
+        if (list.length > limit) {
+          moreWrap.style.display = 'flex';
+          moreBtn.textContent = `Load More (${list.length - limit} remaining)`;
+        } else {
+          moreWrap.style.display = 'none';
+        }
+      }
+
+      [qEl, minEl, maxEl].forEach(el => el.addEventListener('input', () => { limit = PAGE_SIZE; render(); }));
+      [stockEl, sortEl].forEach(el => el.addEventListener('change', () => { limit = PAGE_SIZE; render(); }));
+      moreBtn.addEventListener('click', () => { limit += PAGE_SIZE; render(); });
+      document.getElementById('shopResetBtn').addEventListener('click', () => {
+        qEl.value = ''; minEl.value = ''; maxEl.value = ''; stockEl.checked = false; sortEl.value = 'newest';
+        limit = PAGE_SIZE; render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

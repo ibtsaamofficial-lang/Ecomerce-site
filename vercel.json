@@ -1,12 +1,20 @@
 {
   "rewrites": [
-    { "source": "/search", "destination": "/search.html" },
+    { "source": "/shop", "destination": "/shop.html" },
+    { "source": "/new-arrivals", "destination": "/shop.html" },
+    { "source": "/category/:slug", "destination": "/shop.html" },
+    { "source": "/product/:slug", "destination": "/product.html" },
+    { "source": "/cart", "destination": "/cart.html" },
+    { "source": "/checkout", "destination": "/checkout.html" },
+    { "source": "/track-order", "destination": "/track-order.html" },
+    { "source": "/about", "destination": "/about.html" },
+    { "source": "/contact", "destination": "/contact.html" },
     { "source": "/customer-care", "destination": "/customer-care.html" },
-    { "source": "/shop", "destination": "/index.html" },
-    { "source": "/about", "destination": "/index.html" },
-    { "source": "/contact", "destination": "/index.html" },
-    { "source": "/category/:slug", "destination": "/index.html" },
-    { "source": "/product/:slug", "destination": "/index.html" }
+    { "source": "/shipping-policy", "destination": "/shipping-policy.html" },
+    { "source": "/return-policy", "destination": "/return-policy.html" },
+    { "source": "/privacy-policy", "destination": "/privacy-policy.html" },
+    { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/search", "destination": "/search.html" }
   ],
   "headers": [
     {

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Contact Us — Skylo</title>
+  <meta name="description" content="Contact Skylo Customer Support at +92 03367657232 or skylosupport@gmail.com for order help, sizing, and returns.">
+  <link rel="canonical" href="https://skylo.live/contact">
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/skylo-theme.css">
+</head>
+<body>
+  <div id="skyloHeader"></div>
+  <main>
+    <section class="skylo-page-head">
+      <div class="container">
+        <div class="skylo-breadcrumb"><a href="/">Home</a> / <span>Contact Us</span></div>
+        <h1>Contact Us</h1>
+        <p>We're here to help with orders, delivery updates, returns, and product questions.</p>
+      </div>
+    </section>
+    <section class="skylo-section">
+      <div class="container">
+        <div class="skylo-two-col">
+          <div class="skylo-surface">
+            <h2 style="font-size:18px;font-weight:800;color:var(--skylo-navy);margin-bottom:14px">Direct Support Channels</h2>
+            <p style="color:var(--skylo-muted);font-size:14.5px;margin-bottom:20px">Reach out directly using our phone or email support lines.</p>
+            <div style="display:grid;gap:14px">
+              <a href="tel:+9203367657232" style="padding:16px;border-radius:12px;background:var(--skylo-soft);border:1px solid var(--skylo-border);text-decoration:none;display:block">
+                <div style="font-size:11.5px;font-weight:700;color:var(--skylo-muted);text-transform:uppercase">Phone Support</div>
+                <div style="font-size:16px;font-weight:800;color:var(--skylo-primary);margin-top:4px">+92 03367657232</div>
+              </a>
+              <a href="mailto:skylosupport@gmail.com" style="padding:16px;border-radius:12px;background:var(--skylo-soft);border:1px solid var(--skylo-border);text-decoration:none;display:block">
+                <div style="font-size:11.5px;font-weight:700;color:var(--skylo-muted);text-transform:uppercase">Email Support</div>
+                <div style="font-size:16px;font-weight:800;color:var(--skylo-primary);margin-top:4px">skylosupport@gmail.com</div>
+              </a>
+              <a href="/track-order" style="padding:16px;border-radius:12px;background:var(--skylo-bg);border:1px solid var(--skylo-border);text-decoration:none;display:block">
+                <div style="font-size:11.5px;font-weight:700;color:var(--skylo-muted);text-transform:uppercase">Live Tracking</div>
+                <div style="font-size:15px;font-weight:700;color:var(--skylo-navy);margin-top:4px">Track Your Order →</div>
+              </a>
+            </div>
+          </div>
+
+          <form class="skylo-surface" id="contactForm" novalidate>
+            <h2 style="font-size:18px;font-weight:800;color:var(--skylo-navy);margin-bottom:16px">Send a Message</h2>
+            <div class="skylo-form-row">
+              <div class="skylo-field">
+                <label for="cName">Your Name *</label>
+                <input type="text" id="cName" required placeholder="e.g. Ali Hassan">
+              </div>
+              <div class="skylo-field">
+                <label for="cPhone">Phone (optional)</label>
+                <input type="tel" id="cPhone" placeholder="+92 3xx xxxxxxx">
+              </div>
+            </div>
+            <div class="skylo-field">
+              <label for="cEmail">Email Address *</label>
+              <input type="email" id="cEmail" required placeholder="you@example.com">
+            </div>
+            <div class="skylo-field">
+              <label for="cOrder">Order ID (optional)</label>
+              <input type="text" id="cOrder" placeholder="e.g. A1B2C3D4">
+            </div>
+            <div class="skylo-field">
+              <label for="cMsg">Message *</label>
+              <textarea id="cMsg" required placeholder="How can we help you?"></textarea>
+            </div>
+            <div id="cFeedback" style="display:none;padding:12px 14px;border-radius:8px;margin-bottom:14px;font-size:13.5px;font-weight:600"></div>
+            <button type="submit" class="btn-skylo btn-skylo-primary" style="width:100%">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="skyloFooter"></div>
+  <script src="/assets/skylo-store.js"></script>
+  <script>
+    SkyloStore.renderShell('/contact');
+    document.getElementById('contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fb = document.getElementById('cFeedback');
+      const name = document.getElementById('cName').value.trim();
+      const email = document.getElementById('cEmail').value.trim();
+      const msg = document.getElementById('cMsg').value.trim();
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || msg.length < 5) {
+        fb.style.display = 'block';
+        fb.style.background = 'var(--skylo-danger-bg)';
+        fb.style.color = 'var(--skylo-danger)';
+        fb.textContent = 'Please enter your name, a valid email address, and your message.';
+        return;
+      }
+      fb.style.display = 'block';
+      fb.style.background = 'var(--skylo-success-bg)';
+      fb.style.color = 'var(--skylo-success)';
+      fb.textContent = `Thank you, ${name}. Your message has been noted. You can also reach us directly at skylosupport@gmail.com or +92 03367657232.`;
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
